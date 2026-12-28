@@ -2,7 +2,7 @@
 
 Status: discovery in progress. Implementation not authorized yet.
 Last updated: 2026-12-28.
-Requirements interview: round 1 of approximately 8 thematic rounds; 0 interview decisions confirmed yet. Estimated interview progress: 0%. Initial scope is confirmed below. The estimated number of rounds may change.
+Requirements interview: round 1 completed; round 2 of approximately 8 thematic rounds in progress. 3 interview decisions confirmed. Estimated interview progress: 12.5%. Initial scope is confirmed below. The estimated number of rounds may change.
 
 ## Confirmed scope (user request)
 
@@ -15,6 +15,14 @@ Requirements interview: round 1 of approximately 8 thematic rounds; 0 interview 
 - D07: Replicate the previous repository's applicable retention indicators, with any changed definitions explicitly agreed and documented.
 - D08: Interview the user iteratively, record confirmed decisions and open questions here, and produce a final Codex implementation brief only once requirements are agreed.
 - D09: Prefer simple, maintainable code (KISS/YAGNI); no unnecessary UI, databases, frameworks or refactoring.
+
+## Confirmed interview decisions
+
+### Round 1 — Population and analytical unit (2026-12-28)
+
+- D10 (Q01): Analyze PANA, NOPANA and total separately; preserve comparable-cycle restrictions when direct comparisons require them.
+- D11 (Q02): VIN is the primary retention unit, including across customer changes. Customer loyalty is a secondary analytical indicator required for call center management and must be measured separately from vehicle retention.
+- D12 (Q03): Use all available historical data for reconstructing vehicle behavior and reporting historical evolution. Investigate whether workshop attendance volumes are associated with retail sales volumes or changes across calendar years, including possible administrator changes. Administrator changes are hypotheses, not established causes; identify actual dates if available and consider other factors, differences in data coverage, model mix and cohort maturity.
 
 ## Prior project — static review baseline
 
@@ -52,11 +60,12 @@ Reviewed main at commit 1844b4f445b6df04a175cde30be0777e078dfd6e. No business da
 7. Explanatory factors, reporting and Excel outputs.
 8. Validation, delivery and final Codex implementation authorization.
 
-## Open questions — round 1
+## Open questions — round 2
 
-- Q01: Is the primary park PANA and NOPANA separately plus total, or PANA-only?
-- Q02: Is VIN the core retention unit regardless of customer changes, with customer-level analysis optionally separate?
-- Q03: Should all preventive history be considered, or should historical analysis begin at a specific date? Source coverage will be confirmed in round 2.
+- Q04: Continue loading retail.xlsx, taller.xlsx and clientes.xlsx from the same SharePoint location, or use local copies / another source for the Excel report?
+- Q05: Is clientes.xlsx now real and reliable (not dummy as described by the legacy code)? If not, is there a reliable customer document identifier on the workshop orders themselves, and can customer loyalty be based on that?
+- Q06: Does the historical workshop source include all service types or only preventive maintenance? For attendance-volume diagnosis, should the report separately show all workshop attendance and preventive attendance, keeping the primary retention and demand KPIs preventive-only?
+- Q07: Are retail and workshop records historically complete from their first recorded dates, or are there known gaps/migrations? If unknown, determine observed coverage and flag any gaps; do not treat missing historical records as lost vehicles.
 
 ## Resume instructions
 Read this document first when resuming; do not re-ask confirmed decisions. Append or amend decisions with IDs and dates, distinguish open questions from agreed rules, and update estimated progress each round. Do not commit data exports, personal information or credentials (this repository is public).
