@@ -2,7 +2,7 @@
 
 Status: discovery in progress. Implementation not authorized yet.
 Last updated: 2026-12-28.
-Requirements interview: round 1 completed; round 2 of approximately 8 thematic rounds in progress. 3 interview decisions confirmed. Estimated interview progress: 12.5%. Initial scope is confirmed below. The estimated number of rounds may change.
+Requirements interview: rounds 1–2 completed; round 3 of approximately 8 thematic rounds in progress. 7 interview decisions confirmed. Estimated interview progress: 25%. Initial scope is confirmed below. The estimated number of rounds may change.
 
 ## Confirmed scope (user request)
 
@@ -24,6 +24,13 @@ Requirements interview: round 1 completed; round 2 of approximately 8 thematic r
 - D11 (Q02): VIN is the primary retention unit, including across customer changes. Customer loyalty is a secondary analytical indicator required for call center management and must be measured separately from vehicle retention.
 - D12 (Q03): Use all available historical data for reconstructing vehicle behavior and reporting historical evolution. Investigate whether workshop attendance volumes are associated with retail sales volumes or changes across calendar years, including possible administrator changes. Administrator changes are hypotheses, not established causes; identify actual dates if available and consider other factors, differences in data coverage, model mix and cohort maturity.
 
+### Round 2 — Data sources and historical coverage (2026-12-28)
+
+- D13 (Q04): Continue reading retail.xlsx, taller.xlsx and clientes.xlsx directly from the existing SharePoint source location.
+- D14 (Q05): The customer data is now real, not dummy. Enable secondary customer-loyalty analysis, subject to validation of document-number completeness, consistency and links to workshop orders. Do not infer legal ownership from a visit association.
+- D15 (Q06): Include both all-workshop attendance and preventive-only attendance perspectives; primary retention and preventive demand remain preventive-specific. Separately display overall attendance, preventive attendance, non-preventive attendance, and unique VINs attended, with consistent denominators and no double-counting.
+- D16 (Q07): User reports a SAP version migration in early 2025. Q1 2025 records may be affected, particularly January (some January records may appear in February or March); individual affected records are unknown. Preserve observed dates; flag Q1 2025 and avoid unverified reallocation. Proposed analytical handling: show monthly data with a quality warning and quarterly aggregates/sensitivity comparisons; validate before attributing changes to actual performance. Do not presume quarter totals are fully accurate.
+
 ## Prior project — static review baseline
 
 Source: https://github.com/walther-leonardo/proyecto_cgo_demanda_proyectada
@@ -35,11 +42,11 @@ Reviewed main at commit 1844b4f445b6df04a175cde30be0777e078dfd6e. No business da
 - `motor_retencion/cohortes.py`: 1K and 5K opportunities from delivery for PANA; 10K+ cycle opportunities for both parks; expected-month vs observed-return-month matrix; historical snapshots.
 - `motor_retencion/pana.py`: PANA milestone histories, skipped milestones, vehicle matrix and current status.
 - `motor_retencion/snowball.py`: 36 monthly snapshots, six-month vigency, accumulated/active/expired park, additions/reactivations/new expirations and base-100 index.
-- `motor_retencion/clientes.py`: client/VIN continuity and loyalty profiles. Legacy definitions explicitly identify client information as dummy; actual data suitability remains unconfirmed.
+- `motor_retencion/clientes.py`: client/VIN continuity and loyalty profiles. Legacy definitions explicitly identify client information as dummy; the user now confirms actual customer information is real; quality validation remains pending.
 - `motor_retencion/exportacion.py`: existing Excel output includes summary, definitions, KPIs, milestone retention, cohorts, opportunities, Snowball, client outputs and audits. Must be adapted to Excel-first analysis.
 - `app_retencion.py`: dashboard sections Executive Summary, PANA Park, Retention by KM, Cohorts, Snowball, Clients and Methodology; reference only, no UI migration.
 - `main.py` and `motor/demanda.py`: forecast logic uses historical references by VIN, park/model/transition/site and increasingly broad fallbacks, plus commercial-policy dates.
-- Existing source contracts: retail.xlsx, taller.xlsx, clientes.xlsx; old project loads from SharePoint. New source location/refresh procedure not yet agreed.
+- Existing source contracts: retail.xlsx, taller.xlsx, clientes.xlsx; old project loads from SharePoint. The same SharePoint source location is confirmed; refresh procedure is not yet specified.
 
 ### Legacy rules to confirm, not silently redefine
 - PANA: VIN observed in Retail; NOPANA: VIN observed in Taller and absent from Retail. NOPANA is observed capture, not the entire external market.
@@ -60,12 +67,12 @@ Reviewed main at commit 1844b4f445b6df04a175cde30be0777e078dfd6e. No business da
 7. Explanatory factors, reporting and Excel outputs.
 8. Validation, delivery and final Codex implementation authorization.
 
-## Open questions — round 2
+## Open questions — round 3
 
-- Q04: Continue loading retail.xlsx, taller.xlsx and clientes.xlsx from the same SharePoint location, or use local copies / another source for the Excel report?
-- Q05: Is clientes.xlsx now real and reliable (not dummy as described by the legacy code)? If not, is there a reliable customer document identifier on the workshop orders themselves, and can customer loyalty be based on that?
-- Q06: Does the historical workshop source include all service types or only preventive maintenance? For attendance-volume diagnosis, should the report separately show all workshop attendance and preventive attendance, keeping the primary retention and demand KPIs preventive-only?
-- Q07: Are retail and workshop records historically complete from their first recorded dates, or are there known gaps/migrations? If unknown, determine observed coverage and flag any gaps; do not treat missing historical records as lost vehicles.
+- Q08: Confirm legacy due-date policy (1K delivery +1 month; 5K delivery +6 months, independent of 1K; 10K+ previous preventive +6 months), and whether it applies across all models or known exceptions exist.
+- Q09: What grace/overdue thresholds should distinguish a pending maintenance from an overdue/lost-at-risk vehicle? Proposed statuses pending/not due, due or late, no observed return after agreed grace; never infer irreversible loss from record absence.
+- Q10: Confirm distinct exact-milestone adherence versus flexible vehicle retention when a milestone is skipped, including special first 1K/5K opportunities. Example: a PANA VIN returns first at 10K, misses 1K and 5K but is not necessarily lost as a vehicle.
+- Q11: For fair historical comparisons, agree a fixed follow-up window after expected maintenance (e.g., 90 days), requiring that every included opportunity have reached the same observation horizon; separately preserve eventual-return and punctuality legacy KPIs. Confirm preferred window.
 
 ## Resume instructions
 Read this document first when resuming; do not re-ask confirmed decisions. Append or amend decisions with IDs and dates, distinguish open questions from agreed rules, and update estimated progress each round. Do not commit data exports, personal information or credentials (this repository is public).
