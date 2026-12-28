@@ -2,7 +2,7 @@
 
 Status: discovery in progress. Implementation not authorized yet.
 Last updated: 2026-12-28.
-Requirements interview: rounds 1–2 completed; round 3 of approximately 8 thematic rounds in progress. 10 interview decisions fully confirmed, plus one partially confirmed. Estimated interview progress: 33%. Initial scope is confirmed below. The estimated number of rounds may change.
+Requirements interview: rounds 1–3 completed; round 4 of approximately 8 thematic rounds in progress. 15 interview decisions confirmed. Estimated interview progress: 37.5%. Initial scope is confirmed below. The estimated number of rounds may change.
 
 ## Confirmed scope (user request)
 
@@ -31,12 +31,17 @@ Requirements interview: rounds 1–2 completed; round 3 of approximately 8 thema
 - D15 (Q06): Include both all-workshop attendance and preventive-only attendance perspectives; primary retention and preventive demand remain preventive-specific. Separately display overall attendance, preventive attendance, non-preventive attendance, and unique VINs attended, with consistent denominators and no double-counting.
 - D16 (Q07): User reports a SAP version migration in early 2025. Q1 2025 records may be affected, particularly January (some January records may appear in February or March); individual affected records are unknown. Preserve observed dates; flag Q1 2025 and avoid unverified reallocation. Proposed analytical handling: show monthly data with a quality warning and quarterly aggregates/sensitivity comparisons; validate before attributing changes to actual performance. Do not presume quarter totals are fully accurate.
 
-### Round 3 — Retention and desertion methodology (2026-12-28, in progress)
+### Round 3 — Retention and desertion methodology (2026-12-28)
 
-- D17 (Q08): Commercial policy: 1K is expected one month after delivery. All subsequent preventive maintenance is due every 5,000 km driven or every six months, whichever occurs first. Legacy source contract contains maintenance service descriptions but does not require actual odometer readings. Distinguish true policy from its estimable implementation; confirm first 5K date anchor and historical proxy in follow-up Q08a/Q08b.
-- D18 (Q09, partially confirmed): Business considers a vehicle active if it has visited the workshop in the last year; user also describes lost/inactive as one year overdue from its maintenance due date. These are not equivalent: under a six-month cycle the latter can imply 18 months without a visit. Confirm exact reference date, and whether any workshop visit or only preventive visits resets activity. Do not collapse active-park status, preventive overdue status and permanent loss into one measure before clarification.
+- D17 (Q08): Commercial policy: 1K is expected one month after delivery. All subsequent preventive maintenance is due every 5,000 km driven or every six months, whichever occurs first. Legacy source contract contains maintenance service descriptions but does not require actual odometer readings. Distinguish true policy from its estimable implementation; resolved in D21–D22.
+- D18 (Q09, resolved): Business uses a 12-month activity window. Separate vehicle activity, long-overdue maintenance and observed return; exact rules confirmed in D23–D24.
 - D19 (Q10): Preserve distinct flexible vehicle return/retention, exact milestone adherence, and missed preventive opportunity indicators, including early 1K/5K milestones.
 - D20 (Q11): Adopt an initial standardized observation window of 90 calendar days after expected maintenance. Only opportunities whose full window is observable enter the standardized denominator; early/on-time returns within the window count, later returns are reported separately as accumulated/eventual retention. Preserve punctuality as a distinct indicator. Window may be adjusted later if needed.
+
+- D21 (Q08a): The 5K calendar deadline is six months from original vehicle delivery, not six months from the 1K visit. The 1K service never resets that deadline.
+- D22 (Q08b): Actual odometer data is unreliable and must not be used to calculate policy due dates or infer kilometers driven. Use recorded service milestones (nominal maintenance grade, not actual odometer) and observed calendar intervals. The calendar policy is a reference (1K +1 month; 5K delivery +6 months; later +6 months since previous preventive), while historical behavior supports a separate expected-demand estimate. Flag relevant data-quality limitations and avoid claiming actual mileage-based due dates.
+- D23 (Q09a): Inactive vehicle means no qualifying attendance during the previous 12 months at the observation date. Long-overdue maintenance is a separate indicator: 12 months after the expected maintenance date without qualifying return. Neither is irreversible loss; reactivation remains possible.
+- D24 (Q09b): Maintain two parallel activity views: commercially active VINs = at least one eligible workshop attendance of any service type during the prior 12 months; preventively active VINs = at least one preventive visit during that same interval. A VIN may be commercially active but preventively inactive. Eligibility of vehicles never attended and first-entry mechanics to be specified in Snowball round.
 
 ## Prior project — static review baseline
 
@@ -74,12 +79,12 @@ Reviewed main at commit 1844b4f445b6df04a175cde30be0777e078dfd6e. No business da
 7. Explanatory factors, reporting and Excel outputs.
 8. Validation, delivery and final Codex implementation authorization.
 
-## Open questions — round 3 follow-up
+## Open questions — round 4
 
-- Q08a: For first 5K after delivery, does the special 1K service reset the six-month clock, or does the 5K deadline remain six months from delivery (or earlier when the 5K mileage is reached)?
-- Q08b: The legacy source contract has no required actual odometer column; can a reliable odometer field be obtained, or should we retain the six-month calendar policy as a transparent reference and use observed preventive transition intervals as a separate historical demand estimate rather than claim actual mileage-driven due dates?
-- Q09a: Which threshold defines inactive park: 12 months since last workshop attendance, or 12 months after missed expected maintenance (typically up to 18 months since last preventive)? Recommendation: distinguish separate active-park and long-overdue measures.
-- Q09b: Does any workshop attendance keep a VIN active, even without a preventive service, or only a preventive visit? Recommendation: report both all-workshop activity and preventive activity separately with the agreed inactivity rule.
+- Q12: Which mileage-retention views should be provided? Recommended both: conditional next-service return/adherence among eligible prior-service vehicles; cumulative exact-milestone attainment of mature PANA delivery cohorts, with transparent eligibility and no synthetic attendance. For NOPANA use observed-history transition analysis, not a retail cohort denominator.
+- Q13: Use normalized model as the primary segmentation and additionally preserve model year and delivery-year cohort as separate dimensions? (Delivery cohort applies to PANA; NOPANA has first observed attendance instead.) Distinguish vehicle production/model year from sales/delivery year.
+- Q14: Include all valid preventive milestones with no arbitrary cutoff, and flag small eligible samples (proposed fewer than 30 VINs/opportunities) rather than suppress results or overinterpret unstable percentages?
+- Q15: Preserve anchored seven-day consolidation of preventive orders from the prior engine (same VIN within seven days of first order = a single analytical visit, latest order representative)? For overall workshop attendance maintain distinct order counts and analytical visit counts; confirm whether same anchored rule is appropriate across all service types. Do not treat repeated or backward mileage grades as new next-milestone attainment.
 
 ## Resume instructions
 Read this document first when resuming; do not re-ask confirmed decisions. Append or amend decisions with IDs and dates, distinguish open questions from agreed rules, and update estimated progress each round. Do not commit data exports, personal information or credentials (this repository is public).
