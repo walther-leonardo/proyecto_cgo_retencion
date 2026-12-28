@@ -2,7 +2,7 @@
 
 Status: discovery in progress. Implementation not authorized yet.
 Last updated: 2026-12-28.
-Requirements interview: rounds 1–2 completed; round 3 of approximately 8 thematic rounds in progress. 7 interview decisions confirmed. Estimated interview progress: 25%. Initial scope is confirmed below. The estimated number of rounds may change.
+Requirements interview: rounds 1–2 completed; round 3 of approximately 8 thematic rounds in progress. 10 interview decisions fully confirmed, plus one partially confirmed. Estimated interview progress: 33%. Initial scope is confirmed below. The estimated number of rounds may change.
 
 ## Confirmed scope (user request)
 
@@ -30,6 +30,13 @@ Requirements interview: rounds 1–2 completed; round 3 of approximately 8 thema
 - D14 (Q05): The customer data is now real, not dummy. Enable secondary customer-loyalty analysis, subject to validation of document-number completeness, consistency and links to workshop orders. Do not infer legal ownership from a visit association.
 - D15 (Q06): Include both all-workshop attendance and preventive-only attendance perspectives; primary retention and preventive demand remain preventive-specific. Separately display overall attendance, preventive attendance, non-preventive attendance, and unique VINs attended, with consistent denominators and no double-counting.
 - D16 (Q07): User reports a SAP version migration in early 2025. Q1 2025 records may be affected, particularly January (some January records may appear in February or March); individual affected records are unknown. Preserve observed dates; flag Q1 2025 and avoid unverified reallocation. Proposed analytical handling: show monthly data with a quality warning and quarterly aggregates/sensitivity comparisons; validate before attributing changes to actual performance. Do not presume quarter totals are fully accurate.
+
+### Round 3 — Retention and desertion methodology (2026-12-28, in progress)
+
+- D17 (Q08): Commercial policy: 1K is expected one month after delivery. All subsequent preventive maintenance is due every 5,000 km driven or every six months, whichever occurs first. Legacy source contract contains maintenance service descriptions but does not require actual odometer readings. Distinguish true policy from its estimable implementation; confirm first 5K date anchor and historical proxy in follow-up Q08a/Q08b.
+- D18 (Q09, partially confirmed): Business considers a vehicle active if it has visited the workshop in the last year; user also describes lost/inactive as one year overdue from its maintenance due date. These are not equivalent: under a six-month cycle the latter can imply 18 months without a visit. Confirm exact reference date, and whether any workshop visit or only preventive visits resets activity. Do not collapse active-park status, preventive overdue status and permanent loss into one measure before clarification.
+- D19 (Q10): Preserve distinct flexible vehicle return/retention, exact milestone adherence, and missed preventive opportunity indicators, including early 1K/5K milestones.
+- D20 (Q11): Adopt an initial standardized observation window of 90 calendar days after expected maintenance. Only opportunities whose full window is observable enter the standardized denominator; early/on-time returns within the window count, later returns are reported separately as accumulated/eventual retention. Preserve punctuality as a distinct indicator. Window may be adjusted later if needed.
 
 ## Prior project — static review baseline
 
@@ -67,12 +74,12 @@ Reviewed main at commit 1844b4f445b6df04a175cde30be0777e078dfd6e. No business da
 7. Explanatory factors, reporting and Excel outputs.
 8. Validation, delivery and final Codex implementation authorization.
 
-## Open questions — round 3
+## Open questions — round 3 follow-up
 
-- Q08: Confirm legacy due-date policy (1K delivery +1 month; 5K delivery +6 months, independent of 1K; 10K+ previous preventive +6 months), and whether it applies across all models or known exceptions exist.
-- Q09: What grace/overdue thresholds should distinguish a pending maintenance from an overdue/lost-at-risk vehicle? Proposed statuses pending/not due, due or late, no observed return after agreed grace; never infer irreversible loss from record absence.
-- Q10: Confirm distinct exact-milestone adherence versus flexible vehicle retention when a milestone is skipped, including special first 1K/5K opportunities. Example: a PANA VIN returns first at 10K, misses 1K and 5K but is not necessarily lost as a vehicle.
-- Q11: For fair historical comparisons, agree a fixed follow-up window after expected maintenance (e.g., 90 days), requiring that every included opportunity have reached the same observation horizon; separately preserve eventual-return and punctuality legacy KPIs. Confirm preferred window.
+- Q08a: For first 5K after delivery, does the special 1K service reset the six-month clock, or does the 5K deadline remain six months from delivery (or earlier when the 5K mileage is reached)?
+- Q08b: The legacy source contract has no required actual odometer column; can a reliable odometer field be obtained, or should we retain the six-month calendar policy as a transparent reference and use observed preventive transition intervals as a separate historical demand estimate rather than claim actual mileage-driven due dates?
+- Q09a: Which threshold defines inactive park: 12 months since last workshop attendance, or 12 months after missed expected maintenance (typically up to 18 months since last preventive)? Recommendation: distinguish separate active-park and long-overdue measures.
+- Q09b: Does any workshop attendance keep a VIN active, even without a preventive service, or only a preventive visit? Recommendation: report both all-workshop activity and preventive activity separately with the agreed inactivity rule.
 
 ## Resume instructions
 Read this document first when resuming; do not re-ask confirmed decisions. Append or amend decisions with IDs and dates, distinguish open questions from agreed rules, and update estimated progress each round. Do not commit data exports, personal information or credentials (this repository is public).
