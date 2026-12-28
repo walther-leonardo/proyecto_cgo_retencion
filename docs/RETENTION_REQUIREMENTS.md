@@ -2,7 +2,7 @@
 
 Status: discovery in progress. Implementation not authorized yet.
 Last updated: 2026-12-28.
-Requirements interview: rounds 1–3 completed; round 4 of approximately 8 thematic rounds in progress. 15 interview decisions confirmed. Estimated interview progress: 37.5%. Initial scope is confirmed below. The estimated number of rounds may change.
+Requirements interview: rounds 1–4 completed; round 5 of approximately 8 thematic rounds in progress. 19 interview decisions confirmed. Estimated interview progress: 50%. Initial scope is confirmed below. The estimated number of rounds may change.
 
 ## Confirmed scope (user request)
 
@@ -43,6 +43,13 @@ Requirements interview: rounds 1–3 completed; round 4 of approximately 8 thema
 - D23 (Q09a): Inactive vehicle means no qualifying attendance during the previous 12 months at the observation date. Long-overdue maintenance is a separate indicator: 12 months after the expected maintenance date without qualifying return. Neither is irreversible loss; reactivation remains possible.
 - D24 (Q09b): Maintain two parallel activity views: commercially active VINs = at least one eligible workshop attendance of any service type during the prior 12 months; preventively active VINs = at least one preventive visit during that same interval. A VIN may be commercially active but preventively inactive. Eligibility of vehicles never attended and first-entry mechanics to be specified in Snowball round.
 
+### Round 4 — Mileage milestones, model segmentation and cohorts (2026-12-28)
+
+- D25 (Q12): Provide both conditional next-service return/adherence among eligible prior-service vehicles and cumulative exact-milestone attainment among sufficiently mature delivery cohorts (PANA). Use VIN-based denominators with eligibility stated; for NOPANA use observed-history transitions and first-observed-service cohorts, not assumed retail dates. Missing milestones must never be counted as actual attendance.
+- D26 (Q13): Analyze three independent dimensions: normalized model, vehicle model year, and delivery year/month (PANA); NOPANA uses first observed attendance year/month instead of an unknown delivery date.
+- D27 (Q14): Include every valid preventive maintenance milestone supported by the data with no arbitrary mileage cap. Flag results with fewer than 30 eligible opportunities/VINs as small-sample indicators (initial suggested threshold accepted); show denominator and numerator, and avoid overinterpreting unstable rates.
+- D28 (Q15): Preserve the seven-day anchored consolidation rule for both preventive and all-workshop visits, with distinct order counts versus analytical visit counts. Same VIN orders within seven calendar days of the first order in a visit form a single analytical visit, not a rolling chain. Maintain canonical preventive sequence rules; audit duplicates, repeated grades and backward grades rather than treating these as new milestone attainment.
+
 ## Prior project — static review baseline
 
 Source: https://github.com/walther-leonardo/proyecto_cgo_demanda_proyectada
@@ -79,12 +86,12 @@ Reviewed main at commit 1844b4f445b6df04a175cde30be0777e078dfd6e. No business da
 7. Explanatory factors, reporting and Excel outputs.
 8. Validation, delivery and final Codex implementation authorization.
 
-## Open questions — round 4
+## Open questions — round 5
 
-- Q12: Which mileage-retention views should be provided? Recommended both: conditional next-service return/adherence among eligible prior-service vehicles; cumulative exact-milestone attainment of mature PANA delivery cohorts, with transparent eligibility and no synthetic attendance. For NOPANA use observed-history transition analysis, not a retail cohort denominator.
-- Q13: Use normalized model as the primary segmentation and additionally preserve model year and delivery-year cohort as separate dimensions? (Delivery cohort applies to PANA; NOPANA has first observed attendance instead.) Distinguish vehicle production/model year from sales/delivery year.
-- Q14: Include all valid preventive milestones with no arbitrary cutoff, and flag small eligible samples (proposed fewer than 30 VINs/opportunities) rather than suppress results or overinterpret unstable percentages?
-- Q15: Preserve anchored seven-day consolidation of preventive orders from the prior engine (same VIN within seven days of first order = a single analytical visit, latest order representative)? For overall workshop attendance maintain distinct order counts and analytical visit counts; confirm whether same anchored rule is appropriate across all service types. Do not treat repeated or backward mileage grades as new next-milestone attainment.
+- Q16: PANA enters the accumulated park at delivery, even without workshop visits. Should never-attended PANA be reported as its own category (including recent deliveries not yet due), rather than labeling it a previously active vehicle that has been lost? Recommendation: yes; neither commercial nor preventive activity is established without eligible attendance.
+- Q17: Should NOPANA enter the accumulated observed commercial park from first attendance of any service type, even if it has never returned for preventive maintenance? Recommendation: yes, with first observed preventive tracked independently as preventive capture. Keep NOPANA capture distinct from reactivation; no estimate of the unobserved external fleet.
+- Q18: For each of the two activity perspectives and for each park/model, should monthly stock/flow reporting show previous active park, first-time activations, reactivations, newly inactive VINs and closing active park; separately identify PANA new deliveries, NOPANA first observed commercial capture, and net active-park variation? Recommendation: yes; reconcile opening + activations + reactivations - exits = closing, using mutually exclusive month-end status transitions; record other within-month events separately if needed.
+- Q19: Should the Snowball history cover all available monthly snapshots instead of the legacy 36 months, with annual/quarterly summaries, year-on-year comparisons, explicit partial periods and known Q1 2025 flags? Recommendation: yes; use the latest observed source cutoff rather than projecting future historical snapshots. Exclude or flag incomplete comparison periods.
 
 ## Resume instructions
 Read this document first when resuming; do not re-ask confirmed decisions. Append or amend decisions with IDs and dates, distinguish open questions from agreed rules, and update estimated progress each round. Do not commit data exports, personal information or credentials (this repository is public).
