@@ -1,13 +1,17 @@
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
+from zipfile import ZipFile
 
 import pandas as pd
+from openpyxl import load_workbook
 
-from datos import CONTRACT, fechas, grado, preparar
+from datos import CONTRACT, fechas, grado, modelo, preparar
 from excel import exportar
+from historia import OTHER, agrupación, cascada, composición, comparación_visual, tasas_históricas
 from historico import lealtad
-from main import configuracion, construir
+from main import configuracion, construir, leer_plan
 from pronostico import SCENARIOS, proyectar
 from retencion import movimientos, oportunidades, tasas
 
@@ -164,8 +168,107 @@ class RetentionTests(unittest.TestCase):
         ])
         tables, annual = construir(frame, dict(CONFIG, muestra_minima=1, meses_pronostico=3))
         with tempfile.TemporaryDirectory() as target:
-            path = exportar(tables, annual, target)
-            self.assertTrue(path.is_file())
+            path = exportar(tables, annual, target, dict(CONFIG, muestra_minima=1, meses_pronostico=3))
+            book = load_workbook(path, read_only=True)
+            try:
+                self.assertEqual(book.sheetnames[0], "Historia del parque")
+                self.assertIn("Base oportunidades", book.sheetnames)
+                self.assertIn("Cascada prev CRV", book.sheetnames)
+                self.assertIn("Mapa cohortes PANA", book.sheetnames)
+            finally:
+                book.close()
+            with ZipFile(path) as archive:
+                charts = [name for name in archive.namelist() if name.startswith("xl/charts/chart")]
+                self.assertGreater(len(charts), 30)
+                self.assertEqual(sum(b"percentStacked" in archive.read(name) for name in charts), 2)
+
+    def test_priority_aliases_and_plan_exclusions(self):
+        names = modelo(pd.Series(["CR-V", "Wr V", "H‑R V", "Pilot", "ODYSSET", "CR-V Touring", "MD-X"]))
+        self.assertEqual(names.tolist(), ["CRV", "WRV", "HRV", "PILOT", "ODISSEY", "CR-V TOURING", "MDX"])
+        plan = pd.DataFrame({"mes": ["2027-01"] * 3, "modelo": ["CR-V", "MDX", "ODYSSET"], "entregas": ["2", "5", "3"]})
+        with patch("main.entrada_opcional", return_value=plan):
+            actual = leer_plan(CONFIG)
+        self.assertEqual(actual["modelo"].tolist(), ["CRV", "ODISSEY"])
+        self.assertEqual(actual["entregas"].sum(), 5)
+        self.assertEqual(actual.attrs["auditoría"]["Filas excluidas del plan retail por GLORY o MDX"], 1)
+
+    def test_excludes_vin_across_both_sources_without_false_capture(self):
+        frame = sources([(VIN_A, "2023-01-01"), (VIN_B, "2023-01-02")], [
+            (VIN_A, "2023-02-01", "PREVENTIVO", 1, "001"),
+            (VIN_B, "2023-02-01", "PREVENTIVO", 1, "001"),
+            (VIN_C, "2023-08-01", "PREVENTIVO", 10, "002"),
+        ])
+        frame["retail.xlsx"]["modelo"] = ["GLORY", "CR-V"]
+        frame["taller.xlsx"]["modelo"] = ["GLORY", "MDX", "WR-V"]
+        vehicles, orders, _, _, coverage, quality = preparar(frame)
+        self.assertNotIn(VIN_A, vehicles["vin"].tolist())
+        self.assertNotIn(VIN_A, orders["vin"].tolist())
+        self.assertEqual(vehicles.set_index("vin").loc[VIN_B, ["parque", "modelo"]].tolist(), ["PANA", "CRV"])
+        self.assertEqual(coverage.iloc[0]["primera_fecha"], pd.Timestamp("2023-01-01"))
+        self.assertEqual(coverage.iloc[0]["primera_fecha_usable"], pd.Timestamp("2023-01-02"))
+        self.assertEqual(quality.loc[quality["control"].eq("VIN excluidos por GLORY o MDX"), "filas o unidades"].item(), 1)
+
+    def test_ambiguous_mixed_labels_require_canonical_evidence(self):
+        frame = sources([(VIN_A, "2023-01-01")], [(VIN_A, "2023-02-02", "PREVENTIVO", 1, "001")])
+        frame["retail.xlsx"]["modelo"] = "MDX"
+        frame["taller.xlsx"]["modelo"] = "CRV"
+        with self.assertRaisesRegex(ValueError, "evidencia válida contradictoria o insuficiente"):
+            preparar(frame)
+
+    def test_grouping_is_stable_and_rates_are_recomputed(self):
+        annual = pd.DataFrame([
+            ("2024", "TOTAL", "TOTAL", "Dentro de cobertura", 100),
+            ("2024", "TOTAL", "CRV", "Dentro de cobertura", 90),
+            ("2024", "TOTAL", "CIVIC", "Dentro de cobertura", 4),
+            ("2024", "TOTAL", "CITY", "Dentro de cobertura", 3),
+            ("2024", "TOTAL", "JAZZ", "Dentro de cobertura", 3),
+        ], columns=["periodo", "parque", "modelo", "cobertura", "visitas_preventivas"])
+        park = pd.DataFrame([("TOTAL", "Comercial", "TOTAL", 100), ("TOTAL", "Comercial", "JAZZ", 6)],
+                            columns=["parque", "vista", "modelo", "parque_observado"])
+        mapping, labels, _ = agrupación(annual, park, .05)
+        self.assertEqual(mapping["JAZZ"], "JAZZ")
+        self.assertEqual(mapping["CIVIC"], OTHER)
+        self.assertIn("PILOT", labels)
+        comparison = pd.DataFrame({"año previo": [2025, 2025], "comparación": ["enero"] * 2,
+                                   "cobertura": ["Comparable"] * 2, "modelo": ["CIVIC", "CITY"]})
+        for suffix in ("2026", "previo"):
+            for label, values in [("elegibles", [10, 90]), ("retornos", [9, 9]), ("exactos", [5, 6]),
+                                  ("visitas", [40, 60]), ("visitas_preventivas", [20, 25])]:
+                comparison[f"{label} {suffix}"] = values
+        row = comparación_visual(comparison, mapping, 30).iloc[0]
+        self.assertEqual(row["retención 2026_pct"], .18)
+        self.assertEqual(row["visitas 2026"], 100)
+
+    def test_composition_and_waterfall_reconcile(self):
+        park = pd.DataFrame([("TOTAL", "Comercial", "TOTAL", 7, 12, 2, 3),
+                             ("TOTAL", "Preventiva", "TOTAL", 4, 12, 3, 5)],
+                            columns=["parque", "vista", "modelo", "cierre", "parque_observado",
+                                     "nunca_atendidos", "inactivos_previos"])
+        self.assertEqual(composición(park).iloc[0, :6].tolist(), ["TOTAL", 12, 4, 3, 3, 2])
+        snow = pd.DataFrame([("TOTAL", "TOTAL", "2026-01", 10, 2, 1, 4, 9),
+                             ("TOTAL", "TOTAL", "2026-02", 9, 0, 1, 1, 9)],
+                            columns=["modelo", "parque", "mes", "apertura", "primera_activación",
+                                     "reactivación", "nueva_inactividad", "cierre"])
+        result = cascada(snow, "TOTAL", pd.Timestamp("2026-02-28"))
+        self.assertEqual(result["Variación con signo"].tolist(), [10, 2, 2, -5, 9])
+        self.assertEqual(result.loc[result["Movimiento"].eq("Nueva inactividad"), "Base invisible"].item(), 9)
+
+    def test_retention_history_excludes_immature_and_early_pana_cycles(self):
+        opp = pd.DataFrame({"vin": [VIN_A, VIN_A, VIN_B, VIN_C], "modelo": ["CRV"] * 4,
+                            "esperada": pd.to_datetime(["2026-01-15"] * 3 + ["2026-05-15"]),
+                            "parque": ["PANA", "PANA", "NOPANA", "PANA"],
+                            "tipo": ["Entrega", "Ciclo observado", "Ciclo observado", "Ciclo observado"],
+                            "hito": [1, 10, 10, 15], "madura": [True, True, True, False],
+                            "origen cubierto": [True] * 4, "en ventana": [True, False, True, True],
+                            "exacto en ventana": [True, False, True, True]})
+        start, end = pd.Timestamp("2026-01-01"), pd.Timestamp("2026-05-31")
+        history = tasas_históricas(opp, pd.period_range(start, end, freq="M"), "M", 1, {}, ["CRV"], 90, start, end)
+        data = history.set_index(["periodo", "segmento"])
+        self.assertEqual(data.loc[("2026-01", "TOTAL"), "elegibles"], 3)
+        self.assertEqual(data.loc[("2026-01", "PANA"), "elegibles"], 1)
+        self.assertEqual(data.loc[("2026-01", "NOPANA"), "retornos"], 1)
+        self.assertTrue(pd.isna(data.loc[("2026-05", "TOTAL"), "retención_pct"]))
+        self.assertEqual(data.loc[("2026-05", "TOTAL"), "inmaduras"], 1)
 
 
 if __name__ == "__main__":

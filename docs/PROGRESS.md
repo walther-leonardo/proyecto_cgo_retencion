@@ -30,3 +30,19 @@ Se revisaron D01–D48, el brief y el checkout de referencia `1844b4f`. Se adapt
 - El período 2026-01-01 a 2026-12-27 tuvo 12,843 visitas comerciales (+11.1%) y 8,172 preventivas (+6.3%) frente a las mismas fechas de 2025. La retención fue 57.3% (3,871 de 6,755 oportunidades maduras), +1.23 pp frente a 2025 y −0.26 pp en la sensibilidad desde abril. El cambio de signo limita las conclusiones sobre la mejora interanual.
 - Proyección enero a diciembre de 2027: 9,740.33 oportunidades teóricas de calendario, 6,047.35 servicios en el escenario base y 6,719.30 con la mejora aprobada de +5 pp. En la prueba retrospectiva de junio a noviembre de 2026, el escenario base subestimó el volumen acumulado en 17.82% y registró un error absoluto ponderado de 27.57%. Es una limitación de la planificación por escenario.
 - No se realizaron commits ni push. Los archivos fuente permanecieron en memoria, y la caché de sesión y el Excel están ignorados por Git.
+
+## Fase 2 · Historia del parque
+
+- Se incorporaron D49–D55 y el brief desde la revisión remota `25a41be`. La ruta de generación sigue siendo `python main.py` con las dependencias existentes.
+- Auditoría directa del Excel de Taller antes de filtrar: GLORY, 2 filas de 1 VIN. MDX, 10 filas de 1 VIN. Ninguno presentó evidencia de modelo válido. Se observaron 716 filas ODYSSET y 82 ODYSSEY para normalizar a ODISSEY.
+- La ejecución en curso conserva la cobertura cruda de Taller (2021-02-08 a 2026-12-27). Tras la depuración registra 52,784 visitas de taller y 36,147 preventivas, 10 y 8 menos que en la fase 1. Se conservará el informe anterior.
+- Se agregó la primera hoja Historia del parque, cuadros comparables, mapas de cohortes e hitos, composición y cascadas de los cinco ámbitos, y gráficos de escenarios, componentes y demanda. Las lecturas se forman con las mismas bases numéricas de los gráficos. Se mantienen las tablas anteriores y los seis gráficos históricos originales.
+- Pasaron 14 pruebas automatizadas. Se está generando el Excel real y queda pendiente su revisión visual en Excel y la conciliación final de los resultados publicados.
+
+## Punto de reanudación · Fase 2
+
+- Se generó `output/Retencion_CGO_20261229_063250.xlsx` con SharePoint real y corte 2026-12-27. Se compararon sus tablas clave con la versión de revisión y coincidieron. Pasaron 14 pruebas y 17 conciliaciones. Excel abrió el archivo final en solo lectura y renderizó 43 gráficos en 95 hojas.
+- La primera revisión visual cubrió Historia del parque. Se regeneró con líneas sin suavizado, rótulos enteros en la cascada y una lectura más explícita para postventa. La verificación visual de todas las bandas renderizadas de la versión final queda pendiente al retomar. Esta PC conserva los archivos temporales bajo `output/.qa_fase2/`. En otra PC se puede reproducir el Excel con `python main.py` y acceso delegado de solo lectura a SharePoint.
+- En 2026 hubo 12,841 visitas de taller (+11.10%) y 8,170 preventivas (+6.34%) frente al intervalo equivalente de 2025. El retorno de 3,871 de 6,754 oportunidades maduras equivale a 57.31%. Variación de +1.22 pp frente a 2025 y −0.29 pp desde abril por la sensibilidad a SAP. CRV mejoró +1.89 pp y HRV retrocedió −0.74 pp aunque aumentaron sus visitas preventivas 7.40%.
+- La proyección recalculada da 9,737.58 oportunidades de calendario, 6,046.22 servicios base y 6,718.00 con la mejora de +5 pp. La base subestimó 17.82% en la prueba retrospectiva, con error absoluto ponderado de 27.55%. CIVIC se muestra individualmente por su 5.22% del parque observado.
+- Reanudar desde la rama `feature/excel-storytelling`. Mantener el Excel y la caché fuera de Git. El informe de fase 1 sigue disponible localmente. Cuando concluya la revisión visual, conservar la edición final de fase 2 y retirar solo el intermedio de revisión y sus renderizados.

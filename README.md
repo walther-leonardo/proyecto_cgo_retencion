@@ -41,6 +41,7 @@ Edite [config.json](config.json) o ejecute `python main.py --config local/analis
 | `ventana_retorno_dias` | 90 días desde el vencimiento esperado |
 | `meses_actividad` | 12 meses previos para actividad de vehículos y clientes |
 | `muestra_minima` | 30 observaciones antes de marcar muestra pequeña |
+| `umbral_modelo_visual` | 5 % de las visitas preventivas del último año completo comparable o del parque observado. CRV, WRV, HRV y PILOT se muestran siempre |
 | `mejora_retorno_pp` | 5 puntos porcentuales aprobados para el escenario mejorado |
 | `probabilidad_recuperacion` | Estimación histórica si hay evidencia. Admite una probabilidad aprobada entre 0 y 1 |
 | `fecha_inicio_pronostico` | Puede fijarse al primer día de un mes posterior al corte en formato AAAA-MM-DD |
@@ -55,6 +56,10 @@ Guarde los insumos opcionales confidenciales bajo `local/`. El pronóstico usa c
 python -m unittest discover -s tests -v
 ```
 
-La ejecución revisa reconciliaciones de visitas, ventanas de retención, movimientos del parque y proyección. Después de guardar, vuelve a abrir el Excel y comprueba sus tablas, valores, seis gráficos nativos y rangos. La hoja **Conciliaciones** muestra los controles ejecutados. **Prueba retrospectiva** compara la proyección histórica con seis meses posteriores observados cuando hay cobertura.
+**Historia del parque** abre el informe con la composición, la evolución del stock activo, la retención, la comparación de 2026 y el pronóstico. Las secciones incluyen enlaces a las bases de cada gráfico. Las tablas detalladas y los seis gráficos originales de asistencia permanecen disponibles.
 
-Las fechas de enero a marzo de 2025 conservan la advertencia por la migración SAP. El análisis de 2026 compara el mismo intervalo observado de años previos y muestra sensibilidad desde abril frente a 2025. Las primeras visitas observadas y los cierres parciales llevan sus respectivas limitaciones de cobertura. Consulte [decisiones D01–D48](docs/RETENTION_REQUIREMENTS.md) y [progreso](docs/PROGRESS.md).
+En la ingestión se unifican variantes de los modelos prioritarios y ODISSEY. Se excluyen GLORY y MDX del universo analítico en ambas fuentes. **Calidad de fuentes** registra el ajuste y **Cobertura** distingue el intervalo de origen del intervalo con filas utilizables tras el filtro. Si un VIN presenta etiquetas contradictorias y la evidencia es insuficiente, se solicita validar el modelo antes de generar el informe.
+
+La ejecución revisa reconciliaciones de visitas, ventanas de retención, movimientos del parque y proyección. Al guardar, vuelve a abrir el Excel y comprueba las bases, los rangos, las familias de gráficos nativos y las interpretaciones. **Prueba retrospectiva** compara la proyección histórica con seis meses posteriores observados cuando hay cobertura.
+
+Las fechas de enero a marzo de 2025 conservan la advertencia por la migración SAP. El análisis de 2026 compara el mismo intervalo observado de años previos y muestra sensibilidad desde abril frente a 2025. Las primeras visitas observadas y los cierres parciales llevan sus respectivas limitaciones de cobertura. Consulte [decisiones D01–D55](docs/RETENTION_REQUIREMENTS.md), [alcance del informe gerencial](docs/EXCEL_STORYTELLING_BRIEF.md) y [progreso](docs/PROGRESS.md).

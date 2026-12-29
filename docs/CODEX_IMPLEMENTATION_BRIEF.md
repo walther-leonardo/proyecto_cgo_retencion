@@ -116,3 +116,7 @@ E. Final review: summarize actual, measured findings on 2026 vs history (no spec
 ## Scope boundary
 
 Implementation should prioritize business accuracy and maintaining a lightweight pipeline. Do not build a general-purpose ETL framework, modeling platform, enterprise BI solution or background service. Where the available data cannot answer a question reliably, show that limitation instead of inventing an answer. When blocked, tell Walther exactly how to help and what will remain unverified.
+
+## Phase 2 supplement
+
+Decision D43 still requires the six editable annual attendance charts. Decisions D49–D55 add the managerial story and the chart families in [Excel storytelling and model-quality enhancement](EXCEL_STORYTELLING_BRIEF.md). The workbook verification checks the original six and the additional families against their saved source tables.

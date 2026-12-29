@@ -4,6 +4,7 @@
   "ventana_retorno_dias": 90,
   "meses_actividad": 12,
   "muestra_minima": 30,
+  "umbral_modelo_visual": 0.05,
   "mejora_retorno_pp": 5,
   "probabilidad_recuperacion": null,
   "fecha_inicio_pronostico": null,

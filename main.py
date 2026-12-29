@@ -7,7 +7,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from datos import SAP_END, SAP_START, fechas, preparar, texto
+from datos import EXCLUDED, SAP_END, SAP_START, fechas, modelo, preparar
 from excel import exportar
 from fuentes import FILES, ROOT, load_sources
 from historico import comparaciones, evolucion, factores, lealtad
@@ -20,7 +20,8 @@ def configuracion(path):
     for key in ("meses_pronostico", "meses_calibracion", "ventana_retorno_dias", "meses_actividad", "muestra_minima"):
         if type(config.get(key)) is not int or config[key] < 1:
             raise ValueError(f"{key} debe ser un entero positivo.")
-    for key, maximum in (("mejora_retorno_pp", 100), ("probabilidad_recuperacion", 1)):
+    config.setdefault("umbral_modelo_visual", 0.05)
+    for key, maximum in (("mejora_retorno_pp", 100), ("probabilidad_recuperacion", 1), ("umbral_modelo_visual", 1)):
         value = config.get(key)
         if value is not None and (type(value) not in (int, float) or not 0 <= value <= maximum):
             raise ValueError(f"{key} debe estar entre 0 y {maximum}.")
@@ -44,13 +45,20 @@ def leer_plan(config):
     if not plan["mes"].str.fullmatch(r"\d{4}-(0[1-9]|1[0-2])", na=False).all():
         raise ValueError("El plan retail requiere meses AAAA-MM.")
     plan["mes"] = pd.PeriodIndex(plan["mes"], freq="M")
-    plan["modelo"] = texto(plan["modelo"])
+    original = plan["modelo"]
+    plan["modelo"] = modelo(original)
+    excluded = plan["modelo"].isin(EXCLUDED)
+    audit = {"Alias corregidos del plan retail": int(original.str.strip().str.upper().ne(plan["modelo"]).sum()),
+             "Filas excluidas del plan retail por GLORY o MDX": int(excluded.sum())}
+    plan = plan[~excluded].copy()
     plan["entregas"] = pd.to_numeric(plan["entregas"], errors="coerce")
     if (plan["modelo"].isna().any() or plan["entregas"].isna().any() or
             not np.isfinite(plan["entregas"]).all() or plan["entregas"].lt(0).any() or
             plan["entregas"].mod(1).ne(0).any() or plan.duplicated(["mes", "modelo"]).any()):
         raise ValueError("El plan retail requiere modelos válidos, entregas enteras y una fila por mes y modelo.")
-    return plan[["mes", "modelo", "entregas"]]
+    plan = plan[["mes", "modelo", "entregas"]]
+    plan.attrs["auditoría"] = audit
+    return plan
 
 
 def leer_eventos(config):
@@ -167,6 +175,8 @@ def metodologia(config, coverage, start_forecast, end_forecast, detail):
         ("Adherencia", "Hito esperado exacto entre retornos observados. Puntualidad entre exactos dentro de ±30 días de la fecha esperada."),
         ("Madurez acumulada", "Fecha de entrega más 1 mes para 1K o seis meses por cada ciclo 5K, más la ventana. Se distingue alcance en ventana y hasta el corte."),
         ("Actividad", "Al menos una orden elegible en los 12 meses previos. Excluye el límite inferior exacto y conserva atenciones anteriores al corte."),
+        ("Vigencia", "vigencia_pct divide los activos por VIN previamente atendidos. activos_sobre_observado_pct incluye todo el parque observado."),
+        ("Agrupación visual", "Los cuatro modelos prioritarios se muestran siempre. La hoja Agrupación de modelos documenta la participación de cada modelo y el grupo aplicado."),
         ("Base Snowball", "El primer corte es una base observada. El índice 100 inicia en el primer mes completo con cierre positivo por vista, parque y modelo."),
         ("Atraso", "Oportunidad sin retorno observado a 12 meses de la fecha esperada. Se cuenta independientemente de la inactividad."),
         ("Clasificación por VIN", "Se prioriza el modelo de la primera entrega válida y, si falta, el modelo de la primera orden observada."),
@@ -214,6 +224,7 @@ def construir(sources, config):
         ["Aún no vence 1K", "Ventana 1K vencida", "Entrega previa a cobertura", "Ventana 1K abierta"], default="",
     )
     park = monthly[monthly["corte"].eq(cutoff)].copy()
+    park["activos_sobre_observado_pct"] = park["cierre"] / park["parque_observado"].replace(0, np.nan)
     backlog = detail.assign(atrasado=detail["hitos con atraso 12m"].gt(0)).groupby(["parque", "modelo"])["atrasado"].sum()
     park["VIN con atraso 12m"] = [
         int(backlog[(backlog.index.get_level_values(0) == p) | (p == "TOTAL")]
@@ -222,6 +233,10 @@ def construir(sources, config):
     ]
 
     plan = leer_plan(config)
+    if plan is not None:
+        quality = pd.concat([quality, pd.DataFrame(
+            [("Plan retail", label, count) for label, count in plan.attrs["auditoría"].items()],
+            columns=quality.columns)], ignore_index=True)
     events = leer_eventos(config)
     print("Oportunidades y cortes del parque calculados. Calibrando escenarios de demanda.", flush=True)
     forecast, references, delayed, acquisitions, forecast_start, forecast_end = proyectar(
@@ -333,7 +348,7 @@ def main():
             return
         tables, annual = construir(sources, config)
         print("Guardando y reabriendo el informe para verificar sus tablas y gráficos.", flush=True)
-        path = exportar(tables, annual, ROOT / "output")
+        path = exportar(tables, annual, ROOT / "output", config)
         print(path)
     except (RuntimeError, ValueError, OSError) as error:
         parser.exit(1, f"{error}\n")

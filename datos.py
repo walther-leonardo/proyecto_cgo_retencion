@@ -12,6 +12,10 @@ CONTRACT = {
     "clientes.xlsx": ("nro documento",),
 }
 UNKNOWN = "Sin dato"
+PRIORITY = ("CRV", "WRV", "HRV", "PILOT")
+EXCLUDED = ("GLORY", "MDX")
+MODEL_ALIASES = {model: model for model in (*PRIORITY, *EXCLUDED, "ODISSEY")}
+MODEL_ALIASES.update({"ODYSSET": "ODISSEY", "ODYSSEY": "ODISSEY"})
 SAP_START = pd.Timestamp("2025-01-01")
 SAP_END = pd.Timestamp("2025-03-31")
 
@@ -24,6 +28,60 @@ def texto(series):
 def documento(series):
     result = texto(series).str.replace(r"^(\d+)\.0+$", r"\1", regex=True)
     return result.mask(result.str.fullmatch(r"0+", na=False))
+
+
+def modelo(series):
+    labels = texto(series)
+    keys = labels.str.replace(r"[\s‐‑–—-]+", "", regex=True)
+    return keys.map(MODEL_ALIASES).astype("string").fillna(labels)
+
+
+def limpiar_modelos(retail, workshop, count):
+    """Resuelve evidencia mixta antes de excluir VIN o clasificar el parque."""
+    models = pd.concat([retail[["vin", "modelo", "fecha"]].assign(retail=True),
+                        workshop[["vin", "modelo", "fecha"]].assign(retail=False)], ignore_index=True)
+    suspects = models["modelo"].isin(EXCLUDED)
+    flagged = pd.Index(models.loc[suspects, "vin"].dropna().unique())
+    evidence = models[models["vin"].isin(flagged) & ~suspects & models["modelo"].notna()]
+    resolved = {}
+    ambiguous = 0
+    for vin, group in evidence.groupby("vin"):
+        deliveries = group[group["retail"] & group["fecha"].notna()]["modelo"].unique()
+        service = group[~group["retail"] & group["fecha"].notna()]
+        if len(deliveries) == 1:
+            resolved[vin] = deliveries[0]
+        elif not len(deliveries) and group["modelo"].nunique() == 1 and service["fecha"].nunique() >= 2:
+            resolved[vin] = group["modelo"].iloc[0]
+        else:
+            ambiguous += 1
+    if ambiguous:
+        raise ValueError(f"{ambiguous} VIN con GLORY o MDX y evidencia válida contradictoria o insuficiente. "
+                         "Valide el modelo canónico en Retail y Taller antes de regenerar.")
+    excluded_vins = flagged.difference(list(resolved))
+    count("Retail y Taller", "VIN excluidos por GLORY o MDX", len(excluded_vins))
+    count("Retail y Taller", "VIN conservados con modelo válido comprobado", len(resolved))
+    for label in EXCLUDED:
+        count("Retail y Taller", f"VIN excluidos con etiqueta {label}",
+              models.loc[models["vin"].isin(excluded_vins) & models["modelo"].eq(label), "vin"].nunique())
+    clean = []
+    for name, frame in (("retail.xlsx", retail), ("taller.xlsx", workshop)):
+        incorrect = frame["modelo"].isin(EXCLUDED)
+        replacement = frame["vin"].map(resolved)
+        repaired = incorrect & replacement.notna()
+        excluded = frame["vin"].isin(excluded_vins) | (incorrect & ~repaired)
+        for label in EXCLUDED:
+            count(name, f"Filas con etiqueta {label}", frame["modelo"].eq(label).sum())
+        count(name, "Filas con GLORY o MDX corregidas mediante evidencia válida", repaired.sum())
+        count(name, "Filas excluidas por GLORY o MDX", excluded.sum())
+        count(name, "VIN retirados de la fuente por exclusión del parque",
+              frame.loc[excluded, "vin"].nunique())
+        retained = frame.loc[~excluded].copy()
+        retained["modelo"] = retained["modelo"].where(~repaired.loc[retained.index], replacement)
+        count(name, "Filas conservadas tras depurar modelos", len(retained))
+        if len(frame) != int(excluded.sum()) + len(retained):
+            raise ValueError("La depuración de modelos no reconcilia las filas de entrada.")
+        clean.append(retained)
+    return clean
 
 
 def fechas(series):
@@ -127,12 +185,23 @@ def preparar(sources):
         raw_vin = frame["vin"]
         frame["vin"] = raw_vin.where(raw_vin.str.fullmatch(r"[A-Z0-9]+", na=False) & ~raw_vin.str.fullmatch(r"0+", na=False))
         frame["fecha"] = fechas(frame[date_col])
+        original_model = frame["modelo"]
+        frame["modelo"] = modelo(original_model)
+        changed = original_model.notna() & original_model.ne(frame["modelo"])
+        for alias, size in original_model[changed].value_counts().items():
+            canonical = MODEL_ALIASES[re.sub(r"[\s‐‑–—-]+", "", alias)]
+            count(name, f"Alias corregido {alias} → {canonical}", size)
         count(name, "VIN vacío o inválido", frame["vin"].isna().sum())
         count(name, "VIN válido con longitud distinta de 17", (frame["vin"].notna() & frame["vin"].str.len().ne(17)).sum())
         count(name, "Fecha vacía o inválida", frame["fecha"].isna().sum())
         count(name, "Modelo sin dato", frame["modelo"].isna().sum())
         count(name, "Filas fechadas en Q1 2025", frame["fecha"].between(SAP_START, SAP_END).sum())
 
+    raw_ranges = [frame.dropna(subset=["vin", "fecha"])["fecha"].agg(["min", "max"])
+                  for frame in (retail, orders)]
+    retail, orders = limpiar_modelos(retail, orders, count)
+    usable_ranges = [frame.dropna(subset=["vin", "fecha"])["fecha"].agg(["min", "max"])
+                     for frame in (retail, orders)]
     retail = retail.drop_duplicates()
     orders = orders.drop_duplicates().copy()
     retail_ids = pd.Index(retail["vin"].dropna().unique())
@@ -150,9 +219,8 @@ def preparar(sources):
     count("taller.xlsx", "Preventivos sin hito válido", (book["preventivo"] & book["hito"].isna()).sum())
     count("taller.xlsx", "Filas con VIN de Retail sin entrega válida",
           (book["vin"].isin(retail_ids) & ~book["vin"].isin(vehicles["vin"])).sum())
-    cut = book["fecha"].max()
-    start = book["fecha"].min()
-    retail_start, retail_end = r["fecha"].min(), r["fecha"].max()
+    retail_start, retail_end = raw_ranges[0]
+    start, cut = raw_ranges[1]
     if pd.isna(cut) or pd.isna(retail_start):
         raise ValueError("Retail y Taller deben contener registros con VIN y fecha válidos.")
     count("retail.xlsx", "Filas con fecha de entrega posterior al corte de Taller", r["fecha"].gt(cut).sum())
@@ -202,9 +270,9 @@ def preparar(sources):
     count("taller.xlsx", "Visitas con cliente validado tras control de consistencia", all_visits["cliente_validado"].notna().sum())
 
     coverage = pd.DataFrame([
-        ("retail.xlsx", retail_start, retail_end),
-        ("taller.xlsx", start, cut),
-        ("clientes.xlsx", pd.NaT, pd.NaT),
-    ], columns=["fuente", "primera_fecha", "última_fecha"])
+        ("retail.xlsx", retail_start, retail_end, *usable_ranges[0]),
+        ("taller.xlsx", start, cut, *usable_ranges[1]),
+        ("clientes.xlsx", pd.NaT, pd.NaT, pd.NaT, pd.NaT),
+    ], columns=["fuente", "primera_fecha", "última_fecha", "primera_fecha_usable", "última_fecha_usable"])
     return (vehicles, book, all_visits, preventive, coverage,
             pd.DataFrame(quality, columns=["fuente", "control", "filas o unidades"]))
