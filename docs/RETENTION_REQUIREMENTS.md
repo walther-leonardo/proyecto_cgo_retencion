@@ -2,7 +2,7 @@
 
 Status: requirements discovery complete. The user will initiate implementation in a separate Codex session; this document is the agreed requirements baseline.
 Last updated: 2026-12-29.
-Requirements interview: all 8 rounds completed. 38 interview decisions and one additional final execution requirement confirmed; 48 total decisions including initial scope. Interview progress: 100%. Initial scope is confirmed below. The estimated number of rounds may change.
+Requirements interview: all 8 rounds completed. 38 interview decisions and one additional final execution requirement confirmed; 48 total decisions including initial scope. Interview progress: 100%. Initial scope is confirmed below. Post-implementation enhancement decisions D49–D55 are appended below. The estimated number of rounds may change.
 
 ## Confirmed scope (user request)
 
@@ -85,6 +85,16 @@ Requirements interview: all 8 rounds completed. 38 interview decisions and one a
 
 - D48: Do not invent, fill in or present fabricated business data, assumptions, or results as observed. Inspect actual calculations and output from real SharePoint data before claiming successful real-data validation. Synthetic fixtures are permitted only for isolated tests and must never enter production reports. Explicitly label estimates, forecasts, unavailable values and limitations. If SharePoint secrets, authentication, environment permissions, source coverage, or any other blocker prevents execution, ask Walther for the precise safe action needed; specify required variable names and configuration steps without exposing their values. Never request secrets in chat or store them in Git. Do not bypass permissions or falsely declare completion.
 
+### Post-implementation enhancement — Excel storytelling (2026-12-29)
+
+- D49: Retain the existing analytical pipeline and expand the Excel report with ready-to-read charts, descriptive observations and business interpretation based on actual validated data. Include a first-position narrative sheet ("Historia del parque") explaining park composition, historical changes in retention and the 2027 outlook. Keep the original detailed tables and the six requested attendance charts.
+- D50: Show CRV, WRV, HRV and PILOT individually in visual and executive analysis. Group other valid models as "Otros modelos" unless their actual magnitude merits separate visualization. Keep ungrouped canonical model detail in analytical bases and forecast calibration. Use a documented, consistent grouping criterion and colors; never arbitrarily hide the four named models.
+- D51: Model data cleaning: ignore GLORY and MDX (erroneous models identified by Walther); normalize ODYSSET to ODISSEY. Apply consistent normalization upstream in Retail/Taller and downstream joins, opportunities, park, projections, and optional retail-plan model inputs, with audit counts and reconciliation of excluded records/VINs. Do not guess when the same VIN has conflicting valid and invalid model evidence; document and resolve from reliable canonical source or ask Walther. Never silently reclassify model errors as NOPANA or "Otros". Preserve all other valid observations.
+- D52: Provide historical retention graphs (monthly/quarterly/annual where readable), retention percentage by model, PANA by sale/delivery year cohort, PANA vs NOPANA comparable retention, model × nominal mileage desertion and exact attainment. Display sample sizes, coverage warnings, denominators, and 2026 improvements/deterioration against comparable past periods; respect all existing retention rules, including 90-day maturity and comparable 10K+ cycles.
+- D53: Create park composition and active park movement visuals inspired by the two user-provided examples, for total observed park and each CRV, WRV, HRV and PILOT. Show preventive active as subset of commercial active, commercial-only active, previously active but currently inactive, and never-attended as separate categories. Waterfall opening + first activation + reactivation − new inactivity = closing, with actual values and clear period, net change and %; distinguish commercial and preventive perspectives. No illustrative figures in production.
+- D54: Include 2027 projection visuals and narrative: monthly preventive service volumes by three existing scenarios, annual comparisons and four demand components; model/mileage views including priority models. Separate theoretical opportunities, expected projected services and retention performance. Do not imply a definitive future retention rate or future active park stock without a defensible explicit method; label assumptions and future estimates and present backtest limitations.
+- D55: Each key chart should have a concise data-derived description, comparative business interpretation, and relevant warning or implication. The story must identify actual improvements and deterioration, not just display numbers. No fabricated findings or causal claims. Make enhancements in the reusable Excel generator; review real output and update chart verification to support the expanded set.
+
 ## Prior project — static review baseline
 
 Source: https://github.com/walther-leonardo/proyecto_cgo_demanda_proyectada
@@ -123,11 +133,11 @@ Reviewed main at commit 1844b4f445b6df04a175cde30be0777e078dfd6e. No business da
 
 ## Open questions
 
-None outstanding in requirements discovery. Runtime source structure, credentials, actual data quality, parameter values for retail plan/improvement scenario and environment access must be verified by Codex, with any material business decisions referred to Walther rather than invented. Optional assumptions must be explicit, configurable and approved where material.
+Original requirements discovery completed. Post-implementation visual and model-cleaning refinements are defined in D49–D55; confirm any material implementation uncertainty with Walther. Runtime source structure, credentials, actual data quality, parameter values for retail plan/improvement scenario and environment access must be verified by Codex, with any material business decisions referred to Walther rather than invented. Optional assumptions must be explicit, configurable and approved where material.
 
 ## Implementation handoff
 
-See `docs/CODEX_IMPLEMENTATION_BRIEF.md` for execution instructions, validation gates and delivery criteria. The D01–D48 decisions in this document are binding; the handoff provides implementation guidance, not additional hidden requirements.
+See `docs/CODEX_IMPLEMENTATION_BRIEF.md` for execution instructions, validation gates and delivery criteria. The original D01–D48 decisions remain binding. Post-implementation enhancements D49–D55 supplement them; see `docs/EXCEL_STORYTELLING_BRIEF.md` for the focused follow-up scope. Update the old brief's six-chart acceptance criterion to retain those six plus the requested additional visuals; the brief otherwise remains applicable.
 
 ## Resume instructions
 Read this document first when resuming; do not re-ask confirmed decisions. Append or amend decisions with IDs and dates, distinguish open questions from agreed rules, and update estimated progress each round. Do not commit data exports, personal information or credentials (this repository is public).
