@@ -2,7 +2,7 @@
 
 Status: discovery in progress. Implementation not authorized yet.
 Last updated: 2026-12-29.
-Requirements interview: rounds 1–5 completed; round 6 of approximately 8 thematic rounds in progress. 23 interview decisions confirmed. Estimated interview progress: 62.5%. Initial scope is confirmed below. The estimated number of rounds may change.
+Requirements interview: rounds 1–6 completed; round 7 of approximately 8 thematic rounds in progress. 28 interview decisions confirmed. Estimated interview progress: 75%. Initial scope is confirmed below. The estimated number of rounds may change.
 
 ## Confirmed scope (user request)
 
@@ -57,6 +57,14 @@ Requirements interview: rounds 1–5 completed; round 6 of approximately 8 thema
 - D31 (Q18): For commercial and preventive activity, separately report opening active park, first activations, reactivations, new inactive VINs, closing active park, net change, PANA deliveries, and applicable NOPANA first-observed captures. Segment by park and model. Use mutually exclusive month-end transitions to reconcile opening + first activations + reactivations - newly inactive = closing; distinguish deliveries from activity, include zero-count reporting groups, and avoid double-counting. Report beginning/ending stock and aggregate flows for periods (do not add monthly stocks).
 - D32 (Q19): Use all available historical monthly snapshots rather than the legacy 36-month cap; also provide quarterly and annual summaries, comparable year-on-year changes and base-100 Snowball index. Begin comparisons at a meaningful observed baseline, flag left-censoring, partial periods and Q1 2025 migration uncertainty. Do not interpret missing periods as zero or compare incomplete periods as complete.
 
+### Round 6 — Preventive demand projection (2026-12-29)
+
+- D33 (Q20): Forecast dates/horizon configurable, with a default of 12 months and monthly results. Use the observed data cutoff; explicitly identify any partial month and forecast start.
+- D34 (Q21): Include three scenarios: theoretical calendar-policy opportunities assuming full compliance; expected preventive attendance based on current historical behavior; and a configurable improved-retention scenario. Keep nominal opportunities, flexible returns and expected exact-grade services distinct. Show assumptions, historical calibration coverage and model/milestone fallback references.
+- D35 (Q22): Forecast four distinguishable components: existing PANA, existing NOPANA, future PANA deliveries (retail plan if provided, otherwise a labeled historical estimate), and future NOPANA captures (historical estimate). Avoid overlapping existing VINs and projected new acquisitions; identify any coverage limitations.
+- D36 (Q23): Report regular preventive opportunities, overdue backlog, and expected reactivations separately. Do not move all overdue opportunities into the first forecast month or assume them as guaranteed service. Estimate realistic recovery separately if data support it; otherwise make recovery assumptions transparent and configurable.
+- D37 (Q24): Estimate all preventive services potentially occurring within the configured horizon, including subsequent milestones of the same VIN, using sequential conditional probabilities and dates. Do not treat a projected prior service as certain; prevent double-counting and use simple, documented calculations.
+
 ## Prior project — static review baseline
 
 Source: https://github.com/walther-leonardo/proyecto_cgo_demanda_proyectada
@@ -93,13 +101,13 @@ Reviewed main at commit 1844b4f445b6df04a175cde30be0777e078dfd6e. No business da
 7. Explanatory factors, reporting and Excel outputs.
 8. Validation, delivery and final Codex implementation authorization.
 
-## Open questions — round 6
+## Open questions — round 7
 
-- Q20: Forecast period: next 12 months from the data cutoff, calendar 2027 for annual planning, or both via a configurable start/end period? Recommended: configurable monthly horizon, default next 12 months (January–December 2027 if cutoff is end of December 2026).
-- Q21: Should we produce theoretical calendar-policy opportunities (100% compliance), expected business-as-usual captured preventive volumes using recent matured history (timing and model/milestone-specific observed return/adherence rates with documented fallbacks), and optional configurable improvement scenario? Do not equate theoretical opportunities or flexible returns to actual exact-grade services.
-- Q22: Forecast scope: existing observed VINs only, or additionally projected new PANA deliveries (user-supplied retail plan if available; otherwise a labeled historical run-rate assumption) and new NOPANA preventive captures based on historical run rate? Recommend showing components separately, with no invented real retail target.
-- Q23: Should already-overdue opportunities and long-inactive VINs be a separate recoverable backlog/reactivation scenario rather than automatically projected into the first month as guaranteed demand? Recommend separate backlog counts, baseline expected recoveries estimated from observed history if supportable, and optional recovery assumptions.
-- Q24: Should the forecast include subsequent preventive services within the horizon (e.g., a VIN expected at 10K in February may generate another 15K in August), rather than only the immediate next visit? Recommend yes with sequential probabilities and dates, no duplicate VIN/milestone opportunities, no assumed completed service, and transparent simple approximations where needed.
+- Q25: Confirm explanatory cuts: retail deliveries (lagged), age and cohort mix, model mix, park capture/loss/reactivation, attendance frequency, preventive versus non-preventive mix, workshop/site, and relevant historical breaks. Recommend decomposition of annual attendance into unique attended VINs × visits per attended VIN and compare cohort-level rates, avoiding causal claims.
+- Q26: Are documented administrator/management changes or relevant workshop openings/closures available as dates (and locations where appropriate), or should the initial report identify changes in trends by year without assigning them to particular administrators? Recommend optional configuration of dated business events; do not infer causes solely from coinciding changes.
+- Q27: Confirm secondary customer-loyalty metrics: returning customers by document ID and repeat visits, retention on same VIN versus across VINs, active/inactive customers, multi-vehicle clients, reactivation, and customer-VIN continuity; distinguish missing/unreliable documents and avoid interpreting a new associated document as legal ownership change. Aggregate report plus optionally restricted customer-level operational detail.
+- Q28: Confirm Excel delivery structure and language: recommended one Spanish-language analytical workbook with executive summary, prepared summary tables/heatmaps and filters, methodology, quality warnings, retention/cohort/Snowball/forecast/loyalty/detail sheets; simple flat analysis-ready tables (plus a small number of clear charts if helpful), no dependence on manual pivot setup or macros. If detail exceeds practical Excel size, separate detail exports; no PII or credentials in repo.
+- Q29: For forecast calibration, recommend configurable 24 months of recent mature opportunities as the default while retaining all history for analysis, use 30 observations threshold and transparent hierarchical fallbacks (park/model/milestone → broader segments). Treat potentially affected Q1 2025 periods and partial coverage explicitly; if uncertain, compare alternative calibration periods. Improved scenario parameters configurable; no invented target or uplift without labeling assumptions.
 
 ## Resume instructions
 Read this document first when resuming; do not re-ask confirmed decisions. Append or amend decisions with IDs and dates, distinguish open questions from agreed rules, and update estimated progress each round. Do not commit data exports, personal information or credentials (this repository is public).
