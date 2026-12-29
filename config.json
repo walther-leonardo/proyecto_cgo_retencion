@@ -1,0 +1,12 @@
+{
+  "meses_pronostico": 12,
+  "meses_calibracion": 24,
+  "ventana_retorno_dias": 90,
+  "meses_actividad": 12,
+  "muestra_minima": 30,
+  "mejora_retorno_pp": 5,
+  "probabilidad_recuperacion": null,
+  "fecha_inicio_pronostico": null,
+  "plan_retail": null,
+  "eventos": null
+}

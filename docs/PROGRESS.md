@@ -1,0 +1,32 @@
+# Progreso de implementación
+
+## Plan inicial
+
+1. Adaptar autenticación delegada y lecturas de Microsoft Graph del proyecto de demanda al acceso de solo lectura. Validar los tres archivos en memoria y documentar coberturas.
+2. Construir una base canónica de órdenes, visitas y secuencias. Implementar oportunidades, cohortes y movimientos mensuales con pruebas de frontera.
+3. Implementar pronóstico, lealtad y comparaciones de 2026. Documentar parámetros y reglas de elegibilidad.
+4. Generar el Excel en español, reconciliar sus bases y gráficos y reabrir el archivo real. Registrar hallazgos y limitaciones verificadas.
+
+Se revisaron D01–D48, el brief y el checkout de referencia `1844b4f`. Se adaptarán la consolidación anclada, el registro representativo, las referencias de ciclo y el flujo MSAL de la base anterior. La configuración local de demanda contiene `TENANT_ID` y `CLIENT_ID`. Se verificará la lectura con alcance delegado `Sites.Read.All`. El alcance de escritura del cliente anterior queda fuera de esta implementación.
+
+## Lectura real y pruebas
+
+- Conexión de solo lectura verificada con Microsoft Graph. Se cargaron 6,015 filas de Retail, 73,449 de Taller y 72,405 de Clientes.
+- Taller está fechado entre 2021-02-08 y 2026-12-27. Retail contiene fechas posteriores al corte de Taller, incluido 2027. El parque y la proyección de nuevas altas aplican el corte observado. Se preservan las fechas crudas de Q1 2025 y se prepara una comparación desde abril.
+- Auditoría inicial de Taller: 1,545 filas duplicadas exactas, 699 sin VIN utilizable, 59 sin fecha interpretable, 163 filas preventivas sin hito válido y 213 filas anteriores a la entrega registrada. Las categorías pueden solaparse.
+- Implementadas las tablas y verificaciones automatizadas. Ocho pruebas aisladas pasan, incluida la reapertura de un Excel de prueba con seis gráficos. La ejecución final con datos reales está en curso.
+- Pendiente decisión de Walther sobre la mejora del retorno preventivo en puntos porcentuales. El Excel marcará el escenario mejorado como pendiente de aprobación mientras el valor esté vacío.
+
+## Validación de equivalencia y decisión de escenario
+
+- Consolidación anterior y nueva sobre las mismas órdenes preventivas con hito interpretable: 36,012 visitas en cada motor y cero diferencias de ancla. El nuevo histórico incluye 36,155 visitas preventivas al incorporar los preventivos sin hito válido. Se mantuvo el cambio de seis a doce meses para Snowball según D23–D24.
+- Taller contiene órdenes en todos los meses interiores. Una entrega tiene fecha posterior al corte. Se excluyeron 686 documentos incompatibles tras normalizar nombres y se validó el vínculo de 40,364 visitas con el maestro. Las comprobaciones preservan únicamente conteos agregados.
+- Walther aprobó +5 puntos porcentuales sobre la probabilidad histórica de retorno regular. Se aplicó en config.json y se separaron reactivaciones preventivas de otras recuperaciones de oportunidades vencidas.
+- Ocho pruebas aprobadas en pandas 3.0.5. Excel de escritorio abrió el libro inicial en modo lectura y renderizó seis gráficos. Se corrigió la disposición de ejes y etiquetas y se volvieron a revisar los seis gráficos con los datos reales de la base anual.
+
+## Entrega validada
+
+- Informe final local `output/Retencion_CGO_20261229_050926.xlsx`. Corte de Taller 2026-12-27. Se verificaron 41 hojas, seis gráficos nativos renderizados en Excel, 17 conciliaciones sin diferencias y cuatro trazas reales de reglas de mantenimiento sin exponer VIN. Las ocho pruebas automatizadas pasan.
+- El período 2026-01-01 a 2026-12-27 tuvo 12,843 visitas comerciales (+11.1%) y 8,172 preventivas (+6.3%) frente a las mismas fechas de 2025. La retención fue 57.3% (3,871 de 6,755 oportunidades maduras), +1.23 pp frente a 2025 y −0.26 pp en la sensibilidad desde abril. El cambio de signo limita las conclusiones sobre la mejora interanual.
+- Proyección enero a diciembre de 2027: 9,740.33 oportunidades teóricas de calendario, 6,047.35 servicios en el escenario base y 6,719.30 con la mejora aprobada de +5 pp. En la prueba retrospectiva de junio a noviembre de 2026, el escenario base subestimó el volumen acumulado en 17.82% y registró un error absoluto ponderado de 27.57%. Es una limitación de la planificación por escenario.
+- No se realizaron commits ni push. Los archivos fuente permanecieron en memoria, y la caché de sesión y el Excel están ignorados por Git.

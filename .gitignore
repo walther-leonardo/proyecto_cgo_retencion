@@ -221,3 +221,13 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Datos confidenciales y artefactos locales de CGO Retención
+.env.*
+!.env.example
+*.bin
+*.xlsx
+*.xlsm
+output/
+input/
+local/
