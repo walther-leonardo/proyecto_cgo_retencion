@@ -1,8 +1,8 @@
 # CGO Retention — Requirements and decision log
 
 Status: discovery in progress. Implementation not authorized yet.
-Last updated: 2026-12-28.
-Requirements interview: rounds 1–4 completed; round 5 of approximately 8 thematic rounds in progress. 19 interview decisions confirmed. Estimated interview progress: 50%. Initial scope is confirmed below. The estimated number of rounds may change.
+Last updated: 2026-12-29.
+Requirements interview: rounds 1–5 completed; round 6 of approximately 8 thematic rounds in progress. 23 interview decisions confirmed. Estimated interview progress: 62.5%. Initial scope is confirmed below. The estimated number of rounds may change.
 
 ## Confirmed scope (user request)
 
@@ -50,6 +50,13 @@ Requirements interview: rounds 1–4 completed; round 5 of approximately 8 thema
 - D27 (Q14): Include every valid preventive maintenance milestone supported by the data with no arbitrary mileage cap. Flag results with fewer than 30 eligible opportunities/VINs as small-sample indicators (initial suggested threshold accepted); show denominator and numerator, and avoid overinterpreting unstable rates.
 - D28 (Q15): Preserve the seven-day anchored consolidation rule for both preventive and all-workshop visits, with distinct order counts versus analytical visit counts. Same VIN orders within seven calendar days of the first order in a visit form a single analytical visit, not a rolling chain. Maintain canonical preventive sequence rules; audit duplicates, repeated grades and backward grades rather than treating these as new milestone attainment.
 
+### Round 5 — Snowball / activity stocks and flows (2026-12-29)
+
+- D29 (Q16): Include PANA in the accumulated observed park upon delivery. Report never-attended VINs separately (and distinguish recent not-yet-due deliveries from missed initial opportunities); do not count them as active before an eligible workshop attendance or as a loss of previously active vehicles.
+- D30 (Q17): Include NOPANA in the accumulated commercial park at its first observed workshop attendance of any service type. Track first commercial capture and first preventive capture separately. First observed capture is not necessarily the first lifetime visit due to historical source boundaries; do not infer unobserved external fleet size.
+- D31 (Q18): For commercial and preventive activity, separately report opening active park, first activations, reactivations, new inactive VINs, closing active park, net change, PANA deliveries, and applicable NOPANA first-observed captures. Segment by park and model. Use mutually exclusive month-end transitions to reconcile opening + first activations + reactivations - newly inactive = closing; distinguish deliveries from activity, include zero-count reporting groups, and avoid double-counting. Report beginning/ending stock and aggregate flows for periods (do not add monthly stocks).
+- D32 (Q19): Use all available historical monthly snapshots rather than the legacy 36-month cap; also provide quarterly and annual summaries, comparable year-on-year changes and base-100 Snowball index. Begin comparisons at a meaningful observed baseline, flag left-censoring, partial periods and Q1 2025 migration uncertainty. Do not interpret missing periods as zero or compare incomplete periods as complete.
+
 ## Prior project — static review baseline
 
 Source: https://github.com/walther-leonardo/proyecto_cgo_demanda_proyectada
@@ -86,12 +93,13 @@ Reviewed main at commit 1844b4f445b6df04a175cde30be0777e078dfd6e. No business da
 7. Explanatory factors, reporting and Excel outputs.
 8. Validation, delivery and final Codex implementation authorization.
 
-## Open questions — round 5
+## Open questions — round 6
 
-- Q16: PANA enters the accumulated park at delivery, even without workshop visits. Should never-attended PANA be reported as its own category (including recent deliveries not yet due), rather than labeling it a previously active vehicle that has been lost? Recommendation: yes; neither commercial nor preventive activity is established without eligible attendance.
-- Q17: Should NOPANA enter the accumulated observed commercial park from first attendance of any service type, even if it has never returned for preventive maintenance? Recommendation: yes, with first observed preventive tracked independently as preventive capture. Keep NOPANA capture distinct from reactivation; no estimate of the unobserved external fleet.
-- Q18: For each of the two activity perspectives and for each park/model, should monthly stock/flow reporting show previous active park, first-time activations, reactivations, newly inactive VINs and closing active park; separately identify PANA new deliveries, NOPANA first observed commercial capture, and net active-park variation? Recommendation: yes; reconcile opening + activations + reactivations - exits = closing, using mutually exclusive month-end status transitions; record other within-month events separately if needed.
-- Q19: Should the Snowball history cover all available monthly snapshots instead of the legacy 36 months, with annual/quarterly summaries, year-on-year comparisons, explicit partial periods and known Q1 2025 flags? Recommendation: yes; use the latest observed source cutoff rather than projecting future historical snapshots. Exclude or flag incomplete comparison periods.
+- Q20: Forecast period: next 12 months from the data cutoff, calendar 2027 for annual planning, or both via a configurable start/end period? Recommended: configurable monthly horizon, default next 12 months (January–December 2027 if cutoff is end of December 2026).
+- Q21: Should we produce theoretical calendar-policy opportunities (100% compliance), expected business-as-usual captured preventive volumes using recent matured history (timing and model/milestone-specific observed return/adherence rates with documented fallbacks), and optional configurable improvement scenario? Do not equate theoretical opportunities or flexible returns to actual exact-grade services.
+- Q22: Forecast scope: existing observed VINs only, or additionally projected new PANA deliveries (user-supplied retail plan if available; otherwise a labeled historical run-rate assumption) and new NOPANA preventive captures based on historical run rate? Recommend showing components separately, with no invented real retail target.
+- Q23: Should already-overdue opportunities and long-inactive VINs be a separate recoverable backlog/reactivation scenario rather than automatically projected into the first month as guaranteed demand? Recommend separate backlog counts, baseline expected recoveries estimated from observed history if supportable, and optional recovery assumptions.
+- Q24: Should the forecast include subsequent preventive services within the horizon (e.g., a VIN expected at 10K in February may generate another 15K in August), rather than only the immediate next visit? Recommend yes with sequential probabilities and dates, no duplicate VIN/milestone opportunities, no assumed completed service, and transparent simple approximations where needed.
 
 ## Resume instructions
 Read this document first when resuming; do not re-ask confirmed decisions. Append or amend decisions with IDs and dates, distinguish open questions from agreed rules, and update estimated progress each round. Do not commit data exports, personal information or credentials (this repository is public).
