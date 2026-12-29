@@ -24,6 +24,7 @@ from openpyxl.worksheet.table import Table, TableStyleInfo
 
 from datos import PRIORITY, UNKNOWN
 from historia import Gráfico, OTHER, SAP, TOTAL, historia, modelo_visual, num, pct
+from kilometraje import construir_kilometraje
 from pronostico import SCENARIOS
 
 
@@ -220,7 +221,8 @@ def gráfico_nativo(sheet, source, data, spec, anchor, model_colors):
     chart.y_axis.majorGridlines = ChartLines(spPr=GraphicalProperties(ln=LineProperties(solidFill="DCE5EC")))
     chart.y_axis.title = ("Participación" if grouping == "percentStacked" else "Tasa") if spec.unidad == "%" else spec.unidad
     chart.y_axis.numFmt = "0%" if spec.unidad == "%" else "#,##0"
-    chart.y_axis.scaling.min = 0
+    if spec.unidad != "Δ visitas":
+        chart.y_axis.scaling.min = 0
     if spec.unidad == "%":
         chart.y_axis.scaling.max = 1
     if horizontal:
@@ -254,6 +256,8 @@ def gráfico_nativo(sheet, source, data, spec, anchor, model_colors):
                 series.marker.graphicalProperties.solidFill = color
                 series.marker.graphicalProperties.line.solidFill = color
         else:
+            if spec.unidad == "Δ visitas":
+                series.invertIfNegative = False
             if name == "Base invisible":
                 series.graphicalProperties.noFill = True
             else:
@@ -288,6 +292,8 @@ def páginas(book, bases, sections, headline, reads, group_colors):
             for idx, link in enumerate(links):
                 cell = texto_presentación(sheet, 5, 2 + 5 * idx, 5, link, 10, BLUE, "EDF4F8", 24, True)
                 cell.hyperlink = f"#'{link}'!B2"
+            cell = texto_presentación(sheet, 6, 2, 12, "Volumen preventivo por KM", 10, BLUE, "EDF4F8", 22, True)
+            cell.hyperlink = "#'KM · TOTAL'!B2"
             start = 7
         else:
             link = texto_presentación(sheet, 4, 2, 12, "Volver a Historia del parque", 10, BLUE, "EDF4F8", 22)
@@ -299,9 +305,14 @@ def páginas(book, bases, sections, headline, reads, group_colors):
                 "Gráficos históricos": "Evolución mensual",
                 "Factores de taller": "Factores por sede y cohorte",
             }
-            dest = supporting[title]
+            dest = supporting.get(title, "Variación por KM")
             linked = texto_presentación(sheet, 4, 15, 12, dest, 10, BLUE, "EDF4F8", 22)
             linked.hyperlink = f"#'{dest}'!A1"
+            if title.startswith("KM · "):
+                names = [name for name in sections if name.startswith("KM · ")]
+                for idx, name in enumerate(names):
+                    cell = texto_presentación(sheet, 5, 2 + idx * 5, 5, name, 10, BLUE, "EDF4F8", 22)
+                    cell.hyperlink = f"#'{name}'!B2"
         for index, spec in enumerate(specs):
             col = 2 if index % 2 == 0 else 15
             row = start + (index // 2) * 23
@@ -353,7 +364,7 @@ def comprobar(path, manifests, bases, charts, notes):
     required = {"asistencia original": 6, "composición": 5, "cascada": 6, "retención histórica": 3,
                 "retención por modelo": 3, "PANA vs NOPANA": 2, "cohortes": 1, "deserción": 2,
                 "pronóstico mensual": 1, "pronóstico anual": 1, "componentes": 1,
-                "demanda por modelo": 1, "demanda por hito": 1}
+                "demanda por modelo": 1, "demanda por hito": 1, "KM histórico": 20}
     if any(families.get(key, 0) != value for key, value in required.items()):
         raise ValueError("Falta una familia de gráficos para el informe gerencial.")
     with ZipFile(path) as archive:
@@ -399,7 +410,10 @@ def exportar(tables, annual, output, config=None):
     bases, sections, mapping, groups, headline, reads = historia(tables, config)
     attendance, extras = asistencia(tables, annual, mapping, groups)
     bases.update(attendance)
-    sections = {"Historia del parque": sections.pop("Historia del parque"), "Gráficos históricos": extras, **sections}
+    mileage, mileage_sections = construir_kilometraje(tables)
+    bases.update(mileage)
+    sections = {"Historia del parque": sections.pop("Historia del parque"), "Gráficos históricos": extras,
+                **mileage_sections, **sections}
     graph_bases = {spec.base: bases[spec.base] for items in sections.values() for spec in items}
     try:
         for name, frame in {**tables, **bases}.items():

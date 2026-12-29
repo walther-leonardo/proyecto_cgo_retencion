@@ -11,6 +11,7 @@ from datos import CONTRACT, fechas, grado, modelo, preparar
 from excel import exportar
 from historia import OTHER, agrupación, cascada, composición, comparación_visual, tasas_históricas
 from historico import lealtad
+from kilometraje import construir_kilometraje, medida
 from main import configuracion, construir, leer_plan
 from pronostico import SCENARIOS, proyectar
 from retencion import movimientos, oportunidades, tasas
@@ -41,6 +42,35 @@ def sources(deliveries, orders, customers=None):
 
 
 class RetentionTests(unittest.TestCase):
+    def test_mileage_keeps_unknowns_and_tail_and_matches_partial_month(self):
+        dates = ["2025-12-10"] * 12 + ["2025-12-30", "2026-12-20", "2026-12-27"]
+        grades = list(range(5, 60, 5)) + [None, 5, 5, None]
+        visits = pd.DataFrame({"fecha": pd.to_datetime(dates), "modelo": "CRV", "hito": grades})
+        cover = ["primera_fecha", "última_fecha"]
+        coverage = pd.DataFrame([[pd.NaT, pd.NaT], [pd.Timestamp("2025-12-01"), pd.Timestamp("2026-12-27")]], columns=cover)
+        annual = pd.DataFrame({
+            "periodo": ["2025", "2026"] * 2, "modelo": ["TOTAL"] * 2 + ["CRV"] * 2,
+            "parque": "TOTAL", "visitas_preventivas": [13, 2] * 2, "cobertura": ["Parcial", "Parcial"] * 2,
+        })
+        monthly = annual.assign(periodo=annual["periodo"] + "-12")
+        sources = {"Base preventiva": visits, "Evolución mensual": monthly, "Evolución anual": annual,
+                   "Comparación 2026": pd.DataFrame(), "Cobertura": coverage}
+        bases, charts = construir_kilometraje(sources)
+        total_matrix = bases["Datos KM TOTAL mensual"].set_index("Período")
+        self.assertEqual(total_matrix.loc["2025-12*", "50K y más"], 2)
+        self.assertEqual(total_matrix.loc["2026-12*", "Sin hito"], 1)
+        self.assertEqual(total_matrix.sum(axis=1).tolist(), [13, 2])
+        detail = bases["Volumen mensual por KM"]
+        self.assertEqual(detail.loc[detail["Ámbito"].eq("TOTAL") & detail["Período"].eq("2025-12") &
+                                    detail["Hito nominal"].eq("55K"), "Visitas"].item(), 1)
+        comparison = bases["Variación por KM"]
+        comparison = comparison.loc[comparison["Ámbito"].eq("CRV") & comparison["Vista"].eq("Mensual")].set_index("Hito nominal")
+        self.assertEqual(comparison.loc["5K", ["Actual", "Anterior", "Δ visitas"]].tolist(), [1, 1, 0])
+        self.assertEqual(comparison.loc["5K", "Corte anterior"], pd.Timestamp("2025-12-27"))
+        self.assertAlmostEqual(comparison.loc["5K", "Δ participación pp"], 100 * (1/2 - 1/12))
+        self.assertTrue(any(chart.tipo == "percentStacked" for chart in charts["KM · PILOT"]))
+        self.assertTrue(pd.isna(medida(pd.Series([2]), pd.Series([0])).iloc[0]["Δ visitas_pct"]))
+
     def test_dates_and_grades(self):
         parsed = fechas(pd.Series(["2026-03-01", "01/03/2026", 46082, "fecha inválida"]))
         self.assertEqual(parsed.iloc[0], pd.Timestamp("2026-03-01"))
@@ -164,6 +194,7 @@ class RetentionTests(unittest.TestCase):
             (VIN_A, "2023-01-01", "REPARACIÓN", None, "001"),
             (VIN_A, "2023-02-01", "PREVENTIVO", 1, "001"),
             (VIN_A, "2023-07-01", "PREVENTIVO", 5, "001"),
+            (VIN_A, "2024-02-12", "PREVENTIVO", 10, "001"),
             (VIN_C, "2024-08-29", "REPARACIÓN", None, "002"),
         ])
         tables, annual = construir(frame, dict(CONFIG, muestra_minima=1, meses_pronostico=3))
@@ -180,7 +211,11 @@ class RetentionTests(unittest.TestCase):
             with ZipFile(path) as archive:
                 charts = [name for name in archive.namelist() if name.startswith("xl/charts/chart")]
                 self.assertGreater(len(charts), 30)
-                self.assertEqual(sum(b"percentStacked" in archive.read(name) for name in charts), 2)
+                self.assertEqual(sum(b"percentStacked" in archive.read(name) for name in charts), 12)
+                xml = [archive.read(name) for name in charts]
+                variations = [chart for chart in xml if b"interanual mensual por KM" in chart]
+                self.assertEqual(len(variations), 5)
+                self.assertTrue(all(b'<invertIfNegative val="0"' in chart for chart in variations))
 
     def test_priority_aliases_and_plan_exclusions(self):
         names = modelo(pd.Series(["CR-V", "Wr V", "H‑R V", "Pilot", "ODYSSET", "CR-V Touring", "MD-X"]))
