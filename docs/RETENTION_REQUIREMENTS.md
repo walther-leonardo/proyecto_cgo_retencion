@@ -1,8 +1,8 @@
 # CGO Retention — Requirements and decision log
 
-Status: discovery in progress. Implementation not authorized yet.
+Status: requirements discovery complete. The user will initiate implementation in a separate Codex session; this document is the agreed requirements baseline.
 Last updated: 2026-12-29.
-Requirements interview: rounds 1–7 completed; round 8 of approximately 8 thematic rounds in progress. 33 interview decisions confirmed. Estimated interview progress: 87.5%. Initial scope is confirmed below. The estimated number of rounds may change.
+Requirements interview: all 8 rounds completed. 38 interview decisions and one additional final execution requirement confirmed; 48 total decisions including initial scope. Interview progress: 100%. Initial scope is confirmed below. The estimated number of rounds may change.
 
 ## Confirmed scope (user request)
 
@@ -41,7 +41,7 @@ Requirements interview: rounds 1–7 completed; round 8 of approximately 8 thema
 - D21 (Q08a): The 5K calendar deadline is six months from original vehicle delivery, not six months from the 1K visit. The 1K service never resets that deadline.
 - D22 (Q08b): Actual odometer data is unreliable and must not be used to calculate policy due dates or infer kilometers driven. Use recorded service milestones (nominal maintenance grade, not actual odometer) and observed calendar intervals. The calendar policy is a reference (1K +1 month; 5K delivery +6 months; later +6 months since previous preventive), while historical behavior supports a separate expected-demand estimate. Flag relevant data-quality limitations and avoid claiming actual mileage-based due dates.
 - D23 (Q09a): Inactive vehicle means no qualifying attendance during the previous 12 months at the observation date. Long-overdue maintenance is a separate indicator: 12 months after the expected maintenance date without qualifying return. Neither is irreversible loss; reactivation remains possible.
-- D24 (Q09b): Maintain two parallel activity views: commercially active VINs = at least one eligible workshop attendance of any service type during the prior 12 months; preventively active VINs = at least one preventive visit during that same interval. A VIN may be commercially active but preventively inactive. Eligibility of vehicles never attended and first-entry mechanics to be specified in Snowball round.
+- D24 (Q09b): Maintain two parallel activity views: commercially active VINs = at least one eligible workshop attendance of any service type during the prior 12 months; preventively active VINs = at least one preventive visit during that same interval. A VIN may be commercially active but preventively inactive. Eligibility of vehicles never attended and first-entry mechanics are defined in D29–D31.
 
 ### Round 4 — Mileage milestones, model segmentation and cohorts (2026-12-28)
 
@@ -70,8 +70,20 @@ Requirements interview: rounds 1–7 completed; round 8 of approximately 8 thema
 - D38 (Q25): Include all agreed explanatory factors: lagged retail deliveries, vehicle age and cohort mix, model mix, NOPANA capture, reactivation/loss, visit frequency, preventive/non-preventive mix, and workshop/site. Decompose annual attendance as unique attended VINs × average visits per VIN, use comparable observation periods and avoid unsupported causal attribution.
 - D39 (Q26): Exact administrator change dates are unknown. Provide an optional, simple configurable business-events file for future management changes, site openings/closures, system migrations and commercial-policy changes, with date, event, optional site and notes. Do not invent dates or associate changes with named administrators without evidence.
 - D40 (Q27): Include agreed secondary customer-loyalty metrics: returning, active/inactive and reactivated customers; visits per customer; same-VIN recurrence, multi-VIN recurrence, VIN loyalty despite a changed associated customer, and customer–VIN continuity. Use document identifiers with coverage/quality flags; do not infer legal ownership.
-- D41 (Q28): Deliver a Spanish-language Excel report with executive summary, historical evolution, vehicle park, model/mileage retention, cohorts, commercial and preventive Snowball, demand forecast, customer loyalty, explanatory factors, analytical bases, and quality/methodology. Provide ready-to-use tables, filters, conditional formats, useful editable charts, and flat bases suitable for Excel pivots; no macros. User explicitly requested three historical column-chart types as in the provided examples: (1) model composition in absolute counts, stacked and color-coded by model, (2) model composition as percentages, 100% stacked using the same model colors and legend, and (3) total volume in counts, single-color (blue) columns with totals. Cover all available historical data. Show monthly chronology with annual summaries/comparisons as needed for readability; specifically identify improvements and deterioration in 2026 vs equivalent past periods using absolute and percentage changes and relevant retention indicators (not equating mix share or volume growth with retention improvement). Flag Q1 2025 migration, partial 2026 periods and non-comparable coverage. Confirm chart volume measure and whether both attendance perspectives need chart sets in Q30.
+- D41 (Q28): Deliver a Spanish-language Excel report with executive summary, historical evolution, vehicle park, model/mileage retention, cohorts, commercial and preventive Snowball, demand forecast, customer loyalty, explanatory factors, analytical bases, and quality/methodology. Provide ready-to-use tables, filters, conditional formats, useful editable charts, and flat bases suitable for Excel pivots; no macros. User explicitly requested three historical column-chart types as in the provided examples: (1) model composition in absolute counts, stacked and color-coded by model, (2) model composition as percentages, 100% stacked using the same model colors and legend, and (3) total volume in counts, single-color (blue) columns with totals. Cover all available historical data. Show monthly chronology with annual summaries/comparisons as needed for readability; specifically identify improvements and deterioration in 2026 vs equivalent past periods using absolute and percentage changes and relevant retention indicators (not equating mix share or volume growth with retention improvement). Flag Q1 2025 migration, partial 2026 periods and non-comparable coverage. Chart volume measure and both chart sets are confirmed in D43.
 - D42 (Q29): Default forecast calibration window is the most recent 24 months of mature opportunities, configurable independently of full historical reporting. Apply small-sample flags and documented broader historical fallback references with consistent denominators. Explicitly flag limitations of historical coverage and affected periods.
+
+### Round 8 — Execution, delivery and validation (2026-12-29)
+
+- D43 (Q30): Generate the three historical charts in D41 for both all-workshop analytical visits and preventive analytical visits (six charts in total, with consistent model colors). Chart quantities are analytical visits, not orders or distinct VINs; include distinct orders and unique VINs in tables. Cover all available comparable history and explicitly compare model-level volume and standardized retention in 2026 versus prior matched periods.
+- D44 (Q31): Implement a simple on-demand Python workflow, executable via `python main.py`, with a small configuration file. Read the existing SharePoint input files only; never modify them. No upstream updater, Streamlit, web server, database, scheduler, automatic publication or deployment in this phase.
+- D45 (Q32): Write timestamped Spanish Excel output locally under `output/` by default. Ignore output and source/cache files in Git; separate large detail file(s) only if needed to avoid Excel limits or unacceptable performance. No SharePoint report upload.
+- D46 (Q33): Scope customer-level outputs to aggregate loyalty indicators and VIN-level detail only. No named customer operational lists, document numbers, names, phones, email addresses, or other direct customer identifiers in delivered analytical report. Use actual customer identifiers internally for validated joins/deduplication and aggregate loyalty metrics only. VIN-level exports are confidential local artifacts, never committed to public GitHub.
+- D47 (Q34): Prioritize simplicity (KISS/YAGNI), relevant reuse of prior tested logic, clear modular code, automated business-rule tests, data validation, reconciliation, verified Excel output, concise README, and a persistent progress log. Avoid unrelated refactors, unnecessary frameworks/dependencies and speculative abstractions.
+
+### Final execution requirement (user instruction, 2026-12-29)
+
+- D48: Do not invent, fill in or present fabricated business data, assumptions, or results as observed. Inspect actual calculations and output from real SharePoint data before claiming successful real-data validation. Synthetic fixtures are permitted only for isolated tests and must never enter production reports. Explicitly label estimates, forecasts, unavailable values and limitations. If SharePoint secrets, authentication, environment permissions, source coverage, or any other blocker prevents execution, ask Walther for the precise safe action needed; specify required variable names and configuration steps without exposing their values. Never request secrets in chat or store them in Git. Do not bypass permissions or falsely declare completion.
 
 ## Prior project — static review baseline
 
@@ -88,15 +100,15 @@ Reviewed main at commit 1844b4f445b6df04a175cde30be0777e078dfd6e. No business da
 - `motor_retencion/exportacion.py`: existing Excel output includes summary, definitions, KPIs, milestone retention, cohorts, opportunities, Snowball, client outputs and audits. Must be adapted to Excel-first analysis.
 - `app_retencion.py`: dashboard sections Executive Summary, PANA Park, Retention by KM, Cohorts, Snowball, Clients and Methodology; reference only, no UI migration.
 - `main.py` and `motor/demanda.py`: forecast logic uses historical references by VIN, park/model/transition/site and increasingly broad fallbacks, plus commercial-policy dates.
-- Existing source contracts: retail.xlsx, taller.xlsx, clientes.xlsx; old project loads from SharePoint. The same SharePoint source location is confirmed; refresh procedure is not yet specified.
+- Existing source contracts: retail.xlsx, taller.xlsx, clientes.xlsx; old project loads from SharePoint. The same SharePoint source location is confirmed; on-demand read-only report runs are specified in D44.
 
-### Legacy rules to confirm, not silently redefine
+### Legacy rules and compatibility notes (superseded where confirmed decisions differ)
 - PANA: VIN observed in Retail; NOPANA: VIN observed in Taller and absent from Retail. NOPANA is observed capture, not the entire external market.
 - Milestones 1K, 5K, 10K, 15K, etc.; 1K expected delivery +1 month; 5K delivery +6 months; later expected previous preventive +6 months.
 - Return = later preventive visit, even if milestone skipped; adherence = exact expected milestone among returns; punctuality = within ±30 days among adherent returns.
-- Legacy cycle summaries include observed early returns before maturity, while cohort summary restricts to mature opportunities. Fixed observation windows and denominators must be agreed before comparing cohorts.
+- Legacy cycle summaries include observed early returns before maturity, while cohort summary restricts to mature opportunities. The standardized 90-day window is now confirmed in D20; legacy and standardized KPI denominators must remain explicitly distinct.
 - No observed return after due date is not proof of permanent defection (possible late return or incomplete observation); distinguish skipped service from lost vehicle.
-- Snowball PANA enters at delivery; NOPANA from first observed preventive. The existing state code uses delivery as anchor if PANA has no preventive, then last preventive when available. It is a commercial observed-park proxy rather than the entire Honda fleet.
+- Snowball PANA enters at delivery; NOPANA from first observed preventive. The existing state code uses delivery as anchor if PANA has no preventive, then last preventive when available. It is a commercial observed-park proxy rather than the entire Honda fleet. The new 12-month attendance activity and park entry rules in D23–D24 and D29–D32 supersede these legacy Snowball definitions.
 
 ## Interview roadmap (estimated; flexible)
 
@@ -109,13 +121,13 @@ Reviewed main at commit 1844b4f445b6df04a175cde30be0777e078dfd6e. No business da
 7. Explanatory factors, reporting and Excel outputs.
 8. Validation, delivery and final Codex implementation authorization.
 
-## Open questions — round 8 (final execution and validation)
+## Open questions
 
-- Q30: For the three requested historical charts, what quantity should be displayed: analytical workshop visits (recommended primary), unique VINs attended, or orders? Recommend the three charts for preventive visits and an equivalent all-workshop view, with unique VIN and distinct orders also available in tables. Compare 2026 with matched periods of prior years and explicitly show model-level changes in volume and standardized retention.
-- Q31: Execution: recommend a simple Python command (e.g. python main.py) with a small configuration file for forecast dates, calibration, thresholds, scenario inputs, and optional events. Read existing SharePoint files without modifying them; do not port the upstream Databricks/SharePoint updater, dashboard, scheduling, or deployment into this repo unless separately requested. Confirm user wants manual on-demand report generation using the current source files.
-- Q32: Delivery: recommend a timestamped Spanish Excel workbook saved locally in output/ (gitignored), generated on each run, plus separate detail file(s) only if Excel limits or large data justify it. Confirm whether any SharePoint report upload or automatic refresh is required; default none.
-- Q33: Privacy: recommend managerial workbook with aggregate loyalty metrics and pseudonymous/minimal analytical detail, and optional separate restricted operational customer-level report if actual names, document numbers, phone/email are needed for the call center. Confirm whether this phase requires actionable named/customer contact lists or only aggregate and VIN-level analysis. No real data in public GitHub.
-- Q34: Acceptance: propose automated tests for edge cases and reconciliation, a concise README with instructions, configuration and KPI dictionary, reproducible use of actual data locally with credentials outside Git, and a verification checklist (Excel opens, charts correct, counts reconcile, cohort maturity, no leakage, forecasts transparently labeled). Confirm; Codex should prioritize simplicity, reuse only needed legacy components, avoid overengineering and report actual test/results.
+None outstanding in requirements discovery. Runtime source structure, credentials, actual data quality, parameter values for retail plan/improvement scenario and environment access must be verified by Codex, with any material business decisions referred to Walther rather than invented. Optional assumptions must be explicit, configurable and approved where material.
+
+## Implementation handoff
+
+See `docs/CODEX_IMPLEMENTATION_BRIEF.md` for execution instructions, validation gates and delivery criteria. The D01–D48 decisions in this document are binding; the handoff provides implementation guidance, not additional hidden requirements.
 
 ## Resume instructions
 Read this document first when resuming; do not re-ask confirmed decisions. Append or amend decisions with IDs and dates, distinguish open questions from agreed rules, and update estimated progress each round. Do not commit data exports, personal information or credentials (this repository is public).
