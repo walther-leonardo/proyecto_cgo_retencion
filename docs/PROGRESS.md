@@ -46,3 +46,9 @@ Se revisaron D01–D48, el brief y el checkout de referencia `1844b4f`. Se adapt
 - En 2026 hubo 12,841 visitas de taller (+11.10%) y 8,170 preventivas (+6.34%) frente al intervalo equivalente de 2025. El retorno de 3,871 de 6,754 oportunidades maduras equivale a 57.31%. Variación de +1.22 pp frente a 2025 y −0.29 pp desde abril por la sensibilidad a SAP. CRV mejoró +1.89 pp y HRV retrocedió −0.74 pp aunque aumentaron sus visitas preventivas 7.40%.
 - La proyección recalculada da 9,737.58 oportunidades de calendario, 6,046.22 servicios base y 6,718.00 con la mejora de +5 pp. La base subestimó 17.82% en la prueba retrospectiva, con error absoluto ponderado de 27.55%. CIVIC se muestra individualmente por su 5.22% del parque observado.
 - Reanudar desde la rama `feature/excel-storytelling`. Mantener el Excel y la caché fuera de Git. El informe de fase 1 sigue disponible localmente. Cuando concluya la revisión visual, conservar la edición final de fase 2 y retirar solo el intermedio de revisión y sus renderizados.
+
+## Cierre visual · Fase 2
+
+- Se revisaron las 23 bandas renderizadas en Excel de la edición final, incluida la primera hoja Historia del parque. Los 43 gráficos, sus títulos, ejes, rótulos y notas se comprobaron visualmente. Las cascadas muestran cantidades enteras y signo negativo para las bajas. Las notas distinguen el retorno de las visitas y advierten sobre SAP, madurez y alcance del pronóstico.
+- Se volvió a comprobar la integridad del libro y se confirmaron 95 hojas y 17 conciliaciones sin diferencias. Pasaron las 14 pruebas automatizadas. No fue necesario regenerar el archivo ni releer SharePoint.
+- Se conservan `output/Retencion_CGO_20261229_063250.xlsx` como entrega final de fase 2 y `output/Retencion_CGO_20261229_050926.xlsx` como informe de fase 1. Se retiraron únicamente el intermedio de revisión y sus renderizados. El libro y la caché siguen fuera de Git.
